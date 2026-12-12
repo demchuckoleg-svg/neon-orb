@@ -101,7 +101,7 @@ header{text-align:center;margin-bottom:clamp(28px,5vh,55px)}
 .setup{display:flex;flex-direction:column;justify-content:space-between}
 h2,#size{font:bold 12px/1.35 var(--mono);letter-spacing:.16em;color:#91aac4;text-transform:uppercase}
 .setup h2{margin-bottom:10px}
-.setup>h2:not(:first-child),#diff-wrap,#players{margin-top:22px}
+.setup>h2:not(:first-child),#diff-wrap,#matchup-wrap,#players{margin-top:22px}
 #menu button,#sheet button{border-radius:5px;font:bold 14px var(--mono);background:#0e1b30;border-color:#264460;color:#c1d5ee;padding:0 8px}
 #menu button:hover,#sheet button:hover{border-color:#72eaff;color:white;background:#12304c}
 #menu button.active,#sheet button.active{border-color:#28eaff;background:linear-gradient(#114a62aa,#0b3249aa);color:#83f9ff;box-shadow:inset 0 0 14px #2cddff17,0 0 10px #00cfff1a}
@@ -141,8 +141,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  #menu .card{display:flex;padding:18px 16px 0;gap:14px}
  header{margin-bottom:18px}.logo{font-size:36px}.tag{font-size:10px;letter-spacing:.2em;gap:10px;margin-top:6px}
  .setup,.display{display:contents}
- .setup>h2,#diff-wrap h2,#players h2,.maphead:has(#mapname){display:none}
- #players,#diff-wrap,.actions{margin:0}
+ .setup>h2,#diff-wrap h2,#matchup-wrap h2,#players h2,.maphead:has(#mapname){display:none}
+ #players,#diff-wrap,#matchup-wrap,.actions{margin:0}
  #players p{text-align:center}
  #menu .seg button{min-height:39px}
  .actions{order:3}footer{order:4;justify-content:center;padding:4px 0}
@@ -158,7 +158,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  #menu .card{display:grid;grid-template-columns:40% 1fr;padding:12px 14px 0;gap:10px 16px}
  .setup,.display{display:flex}.display{padding-left:12px}
  .setup h2,.maphead:has(#mapname),#tip{display:none}
- .actions,#players,#diff-wrap{margin:0}.setup{gap:9px}
+ .actions,#players,#diff-wrap,#matchup-wrap{margin:0}.setup{gap:9px}
  .mapview{margin:0 0 6px;min-height:120px;height:30vh;flex:1}
  #menu .seg button,#menu #seg-map button{font-size:12px;min-height:36px}
  #menu #paths button{font-size:10px;min-height:31px}
@@ -166,7 +166,32 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  #menu .big{min-height:38px;font-size:16px}
  footer{padding:2px;justify-content:center}
 }
+#menu footer #btn-tutorial{color:#06121f;background:var(--ice);border-radius:4px;padding:0 14px;box-shadow:0 0 14px #00d9ff40}
+#menu footer #btn-tutorial:hover{background:#9ef7ff;color:#001022}
 
+/* Tutorial coach panel: sits at the bottom, lets drags pass through to the canvas. */
+#tut{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);
+  width:min(520px,calc(100vw - 24px));pointer-events:none;padding:12px 16px 12px;
+  background:repeating-linear-gradient(0deg,#48c2ee06 0 1px,transparent 1px 4px),rgba(6,11,22,.88);
+  border:1px solid #38e8ff80;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  box-shadow:0 0 30px #00e5ff1f;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#c3d6ee}
+#tut .tut-top{display:flex;align-items:center;justify-content:space-between;font:bold 11px var(--mono);letter-spacing:.16em;color:#74efff;text-transform:uppercase}
+#tut-pips{display:flex;gap:5px}
+#tut-pips i{width:18px;height:4px;background:#1d3550;transform:skewX(-25deg)}
+#tut-pips i.done{background:#37f2a0;box-shadow:0 0 6px #37f2a080}
+#tut-pips i.now{background:var(--ice);box-shadow:0 0 6px #00d9ff}
+#tut-title{margin:6px 0 2px;font:900 19px/1.2 Arial,sans-serif;letter-spacing:.08em;color:#edffff;text-transform:uppercase}
+#tut-text{margin:0}
+#tut-text b{color:#e3f8ff}
+#tut .tut-bar{position:relative;height:6px;margin:10px 0 8px;background:#13243a;overflow:hidden}
+#tut-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#00d8ff,#83ffff);box-shadow:0 0 10px #00d9ff;transition:width .15s}
+#tut.ok #tut-fill{background:#37f2a0;box-shadow:0 0 10px #37f2a0}
+#tut .tut-foot{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#tut-note{font:bold 12px var(--mono);letter-spacing:.05em;color:#9fc4e4;min-height:16px}
+#tut-note.good{color:#37f2a0}#tut-note.warn{color:#ffd166}#tut-note.bad{color:#ff6b88}
+#tut button{pointer-events:auto;flex:none;white-space:nowrap;min-height:32px;font:bold 12px var(--mono);border-radius:4px;padding:0 12px;background:#0e1b30;border-color:#264460;color:#9fdcf0}
+@media(max-width:600px){#tut{padding:9px 12px;font-size:12px}#tut-title{font-size:16px}}
+@media(max-height:520px) and (orientation:landscape){#tut{width:min(440px,60vw);padding:8px 12px;font-size:12px}#tut-title{font-size:15px;margin:3px 0 0}#tut .tut-bar{margin:6px 0 5px}}
 </style>
 </head>
 <body>
@@ -175,6 +200,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 <div id="topbtns">
   <button id="btn-menu">Menu</button>
+  <button id="btn-speed" class="hidden" title="Playback speed">1×</button>
   <button id="btn-tuning">Tune</button>
 </div>
 <div id="tuning-panel"></div>
@@ -192,12 +218,21 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
         <div class="seg" id="seg-mode">
           <button data-mode="bot" class="active">vs Bot</button>
           <button data-mode="2p">Local 2P</button>
+          <button data-mode="watch">Bot vs Bot</button>
         </div>
         <div id="diff-wrap">
           <h2>Difficulty</h2>
           <div class="seg" id="seg-diff">
             <button data-diff="easy" class="active">Rookie</button>
             <button data-diff="hard">Veteran</button>
+          </div>
+        </div>
+        <div id="matchup-wrap" hidden>
+          <h2>Matchup</h2>
+          <div class="seg" id="seg-matchup">
+            <button data-mu="easy-easy">Rookie ×2</button>
+            <button data-mu="easy-hard">Mixed</button>
+            <button data-mu="hard-hard" class="active">Veteran ×2</button>
           </div>
         </div>
         <div id="players" class="hidden"><h2>Shared screen</h2><p>Drag on your side of the screen.<br>P1 uses WASD and P2 uses arrows.</p></div>
@@ -226,6 +261,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       </section>
       <footer>
         <div id="tip">Drag anywhere to steer</div>
+        <button id="btn-tutorial">Tutorial</button>
         <button id="how">How to play</button>
         <button id="options">Settings</button>
       </footer>
@@ -248,6 +284,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     <button id="btn-sound" class="toggle">Sound: On</button>
   </div>
 </dialog>
+
+<div id="tut" class="hidden" aria-live="polite">
+  <div class="tut-top"><span id="tut-step"></span><span id="tut-pips"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div id="tut-title"></div>
+  <p id="tut-text"></p>
+  <div class="tut-bar"><i id="tut-fill"></i></div>
+  <div class="tut-foot"><span id="tut-note"></span><button id="tut-skip">Skip drill</button></div>
+</div>
 
 <div id="endcard" class="hidden">
   <div class="card">
@@ -748,14 +792,25 @@ function createWorld(mode, difficulty, mapId) {
   }
 
   for (let i = 0; i < 2; i++) w.orbs.push(createOrb(i));
-  if (mode === 'bot') w.orbs[1].ai = { mode: 'build', timer: 0, until: 0, dx: -1, dy: 0, mag: 0, tx: 0, ty: 0, side: 1, spin: rngNext(w) < 0.5 ? -1 : 1,
-    path: [], pathI: 0, pathT: -99, pathGX: -1, pathGY: -1, route: -1, via: -1, viaUntil: 0, bx: 0, by: 0, rbHit: -1, rbGo: false };
+  // difficulty is one level ('easy'/'hard') or, for Bot vs Bot, one per orb ('easy-hard').
+  const diffs = String(difficulty).split('-');
+  w.diffs = [diffs[0], diffs[1] || diffs[0]];
+  if (mode === 'bot') w.orbs[1].ai = makeAI(w, w.diffs[1]);
+  if (mode === 'watch') { w.orbs[0].ai = makeAI(w, w.diffs[0]); w.orbs[1].ai = makeAI(w, w.diffs[1]); }
   addNexusObjects(w);
   w.skimFaces=w.statics.filter(s=>s.t===0 && (s.kind==='wall'||s.kind==='rail'||s.kind==='mono'));
-  w.nav = mode==='bot'?buildNav(w):null;
+  w.nav = mode!=='2p'?buildNav(w):null;     // the tutorial's sparring bot needs it too
   placeOrbs(w);
   return w;
 }
+
+function makeAI(w, diff) {
+  return { diff: CONFIG.bot[diff] ? diff : 'easy', mode: 'build', timer: 0, until: 0, dx: -1, dy: 0, mag: 0, tx: 0, ty: 0, side: 1, spin: rngNext(w) < 0.5 ? -1 : 1,
+    path: [], pathI: 0, pathT: -99, pathGX: -1, pathGY: -1, route: -1, via: -1, viaUntil: 0, bx: 0, by: 0, rbHit: -1, rbGo: false, roundStart: 0 };
+}
+// Single-player modes: orb 0 is the human and orb 1 is a bot (or the tutorial dummy).
+// Every other mode (local 2P, Bot vs Bot) treats both orbs as equals for camera and effects.
+function solo(w) { return w.mode === 'bot' || w.mode === 'tutorial'; }
 
 // ---- Navigation grid (bot pathfinding). A cell is blocked if an orb centered there would touch a static.
 function buildNav(w) {
@@ -1684,13 +1739,13 @@ function aiInput(w, o, out, dt) {
   const ai = o.ai, f = w.orbs[1 - o.id];
   if (w.phase === 'countdown' || w.phase === 'menu' || !f.alive || !o.alive) { out.x = 0; out.y = 0; out.mag = 0; return; }
   ai.timer -= dt;
-  if (ai.timer <= 0) { const P = CONFIG.bot[w.difficulty]; ai.timer = P.interval * (0.8 + 0.4 * rngNext(w)); aiThink(w, o, f, ai, P); }
+  if (ai.timer <= 0) { const P = CONFIG.bot[ai.diff]; ai.timer = P.interval * (0.8 + 0.4 * rngNext(w)); aiThink(w, o, f, ai, P); }
   const keepX = ai.dx, keepY = ai.dy;
   aiAvoidRifts(w, o, ai);
   out.x = ai.dx; out.y = ai.dy; out.mag = ai.mag;
   ai.dx = keepX; ai.dy = keepY;       // avoidance is re-applied every step, never accumulated
   // Rebound Return: decide once per hit whether to whip straight back at the opponent
-  if (ai.rbHit !== o.lastHitAt) { ai.rbHit = o.lastHitAt; ai.rbGo = rngNext(w) < CONFIG.bot[w.difficulty].reboundChance; }
+  if (ai.rbHit !== o.lastHitAt) { ai.rbHit = o.lastHitAt; ai.rbGo = rngNext(w) < CONFIG.bot[ai.diff].reboundChance; }
   if (ai.rbGo && o.rebound > 0 && !o.armed && o.integrity > 8) {
     const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy) || 1;
     out.x = dx / d; out.y = dy / d; out.mag = 1;
@@ -1703,7 +1758,7 @@ const _aiOut = [{ x: 0, y: 0, mag: 0 }, { x: 0, y: 0, mag: 0 }];
 function stepWorld(w, inputs, dtReal) {
   const M = CONFIG.match;
   w.tick++;
-  if (w.phase === 'menu'||w.phase==='matchEnd') return;
+  if (w.phase === 'menu'||w.phase==='matchEnd'||w.phase==='tutReset') return;
 
   if (w.phase === 'countdown') {
     w.phaseTimer -= dtReal;
@@ -1713,7 +1768,11 @@ function stepWorld(w, inputs, dtReal) {
     }
   } else if (w.phase === 'roundEnd') {
     w.phaseTimer -= dtReal;
-    if (w.phaseTimer <= 0) { if (w.matchWinner >= 0) w.phase = 'matchEnd'; else startRound(w); }
+    if (w.phaseTimer <= 0) {
+      // The tutorial sets up its own drills: it picks up from 'tutReset' instead of a normal new round.
+      if (w.mode === 'tutorial') { w.phase = 'tutReset'; return; }
+      if (w.matchWinner >= 0) w.phase = 'matchEnd'; else startRound(w);
+    }
   }
   if (w.phase==='matchEnd')return;
   if (w.goTimer > 0) w.goTimer -= dtReal;
@@ -1757,7 +1816,7 @@ function stepWorld(w, inputs, dtReal) {
 // =====================================================================
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const ui = { menuOpen: true, paused: false };
+const ui = { menuOpen: true, paused: false, speed: 1 };   // speed: Bot vs Bot playback rate
 let world = createWorld('bot', 'easy', 'nexus');
 
 const Input = {
@@ -1848,7 +1907,7 @@ function stickVec(s) {
   if (d < 4) { s.dx = s.dy = s.mag = 0; } else { s.dx = ox / d; s.dy = oy / d; s.mag = Math.min(d / CONFIG.input.stickRadius, 1); }
 }
 canvas.addEventListener('pointerdown', e => {
-  if (ui.menuOpen || world.phase === 'menu') return;
+  if (ui.menuOpen || world.phase === 'menu' || world.mode === 'watch') return;
   if (e.pointerType === 'mouse') {
     const m = Input.mouse;
     m.active = true; m.x = m.lastX = e.clientX; m.y = m.lastY = e.clientY;
@@ -2067,8 +2126,8 @@ function isSaturatedRed(c) {
   if (mx === r) hue = ((g - b) / (mx - mn) + 6) % 6 * 60; else if (mx === g) hue = ((b - r) / (mx - mn) + 2) * 60; else hue = ((r - g) / (mx - mn) + 4) * 60;
   return sat > 0.45 && (hue < 30 || hue > 330);
 }
-function orbColor(id) { const K = CONFIG.colors; return (world.mode === 'bot' && id === 1) ? K.bot : K.orb[id]; }
-function orbFill(id) { const K = CONFIG.colors; return (world.mode === 'bot' && id === 1) ? K.botFill : K.orbFill[id]; }
+function orbColor(id) { const K = CONFIG.colors; return (world.mode !== '2p' && id === 1) ? K.bot : K.orb[id]; }
+function orbFill(id) { const K = CONFIG.colors; return (world.mode !== '2p' && id === 1) ? K.botFill : K.orbFill[id]; }
 
 // ---- Sprite cache: pre-rendered glows (canvas elements, not OffscreenCanvas: older iOS lacks it)
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
@@ -2299,7 +2358,7 @@ const Fx = {
       case 'warp':
         this.spawnRing(e.x,e.y,65,280,e.color,7,.38);
         this.trails[e.a].n=0;
-        if(!e.a||w.mode==='2p'){CamFx.focus=0;Cam.snap()}
+        if(!e.a||!solo(w)){CamFx.focus=0;Cam.snap()}
         break;
       case 'break':
         this.spawnRing(e.x,e.y,24,175,'#ff815e',6,.24);
@@ -2322,7 +2381,7 @@ const Fx = {
         if (I > 0.55) PostFx.glitch(0.35 + 0.4 * I);
         { const ch = Math.max(e.chainA || 0, e.chainB || 0); if (ch > 0) chainFx(this, e.x, e.y, ch, (e.chainA || 0) >= (e.chainB || 0) ? e.a : e.b); }
         if (I >= 0.22) this.impactFrame(0, e.x, e.y, I, -1,e.nx,e.ny);
-        if (w.mode === '2p' || e.a === 0 || e.b === 0) { CamFx.focus = Math.max(CamFx.focus, 0.4 + 0.6 * I); CamFx.fx = e.x; CamFx.fy = e.y; }
+        if (!solo(w) || e.a === 0 || e.b === 0) { CamFx.focus = Math.max(CamFx.focus, 0.4 + 0.6 * I); CamFx.fx = e.x; CamFx.fy = e.y; }
         if (I > 0.35) PostFx.zoomBlur(0.2 + 0.5 * I, e.x, e.y);
         PostFx.shock(0.25 + 0.4 * I, e.nx, e.ny);
         const z = RT.z || 0.4;
@@ -2354,7 +2413,7 @@ const Fx = {
         const L = w.orbs[e.b], D = w.orbs[e.a], z = RT.z || 0.4;
         this.spawnText(L.x, L.y - 64 / z, `-${Math.round(e.dmgLoser)}%`, '#ffffff', 24 + e.dmgLoser * 0.55, { stroke: cL, glow: cL, life: 0.95 });
         OS[e.a].win = 1;
-        if (w.mode === '2p' || e.a === 0 || e.b === 0) { CamFx.focus = Math.max(CamFx.focus, 0.3 + 0.6 * I); CamFx.fx = e.x; CamFx.fy = e.y; }
+        if (!solo(w) || e.a === 0 || e.b === 0) { CamFx.focus = Math.max(CamFx.focus, 0.3 + 0.6 * I); CamFx.fx = e.x; CamFx.fy = e.y; }
         if (I >= 0.4) this.impactFrame(2, e.x, e.y, I, e.b, e.nx, e.ny);
         PostFx.shock(0.3 + 0.5 * I, e.nx, e.ny);
         if (I > 0.5) PostFx.zoomBlur(0.35 * I, e.x, e.y);
@@ -2435,7 +2494,7 @@ const Fx = {
         this.spawnRing(o.x, o.y, 12, 110 + 80 * I, c, 5, 0.26, { kind: RING_CRESCENT, nx: -e.nx, ny: -e.ny });
         this.ghost(0, o.x, o.y, o.r, Math.atan2(-e.ny, -e.nx), c, 0.3, 0, 0, 0, e.nx, e.ny);
         const tr = this.trails[e.a]; tr.snapUntil = this.ft + 0.35;
-        if (e.a === 0 || w.mode === '2p') { CamFx.boost = 1; PostFx.zoomBlur(0.35, RP[e.a].x, RP[e.a].y); }
+        if (e.a === 0 || !solo(w)) { CamFx.boost = 1; PostFx.zoomBlur(0.35, RP[e.a].x, RP[e.a].y); }
         this.addTrauma(0.05);
         break;
       }
@@ -2450,7 +2509,7 @@ const Fx = {
         this.bloom(o.x, o.y, 90, K.chain, 0.16, true);
         Flares.add(o.x, o.y, 44, c, 0.26);
         this.trails[e.a].snapUntil = this.ft + 0.35;
-        if (w.mode === '2p' || e.a === 0) PostFx.shock(0.25, e.nx, e.ny);
+        if (!solo(w) || e.a === 0) PostFx.shock(0.25, e.nx, e.ny);
         this.addTrauma(0.08); this.kick(e.nx, e.ny, 4);
         break;
       }
@@ -2467,7 +2526,7 @@ const Fx = {
         this.bloom(e.x, e.y, 110 + 90 * I, c, 0.18, true);
         Flares.add(e.x, e.y, 50 + 30 * I, c, 0.3);
         const tr = this.trails[e.a]; tr.brk = true; tr.snapUntil = this.ft + 0.4;
-        if (w.mode === '2p' || e.a === 0) { PostFx.shock(0.3 + 0.2 * I, e.nx, e.ny); CamFx.focus = Math.max(CamFx.focus, 0.25); CamFx.fx = e.x; CamFx.fy = e.y; }
+        if (!solo(w) || e.a === 0) { PostFx.shock(0.3 + 0.2 * I, e.nx, e.ny); CamFx.focus = Math.max(CamFx.focus, 0.25); CamFx.fx = e.x; CamFx.fy = e.y; }
         this.addTrauma(0.14 + 0.12 * I); this.kick(e.nx, e.ny, 6 + 6 * I); this.punch = Math.max(this.punch, 0.02 + 0.015 * I);
         break;
       }
@@ -2673,7 +2732,7 @@ const Cam = {
   update(w, dt) {
     const C = CONFIG.cam, short = Math.min(V.W, V.H);
     const A = w.orbs[0], B = w.orbs[1];
-    const both = w.mode === '2p' || !A.alive || w.phase==='countdown';
+    const both = !solo(w) || !A.alive || w.phase==='countdown';
     let fx, fy, vx, vy, span;
     const topOf = o => Math.max(1, o.stats.topSpeed);
     if (both && A.alive && B.alive) {
@@ -2693,7 +2752,7 @@ const Cam = {
       const nw = Math.abs(RP[0].x - RP[1].x) + 2 * C.fitMargin, nh = Math.abs(RP[0].y - RP[1].y) + 2 * C.fitMargin;
       tz = Math.min(tz, V.W / nw, V.H / nh);
       tx = (RP[0].x + RP[1].x) / 2 + vx * C.lookAhead * 0.5; ty = (RP[0].y + RP[1].y) / 2 + vy * C.lookAhead * 0.5;
-    } else if (w.mode === 'bot' && A.alive && B.alive && w.phase === 'play') {
+    } else if (solo(w) && A.alive && B.alive && w.phase === 'play') {
       // duel framing: as the bot closes in, lean toward it and widen so you see the hit coming
       const dx = RP[1].x - RP[0].x, dy = RP[1].y - RP[0].y, dist = Math.hypot(dx, dy);
       const want = clamp((C.duelFar - dist) / (C.duelFar - C.duelNear), 0, 1);
@@ -3025,7 +3084,7 @@ const Sfx = {
     let sr = 0, skim = 0, grind = 0;
     for (const o of w.orbs) {
       if (!o.alive) continue;
-      const k = (w.mode === 'bot' && o.id === 1) ? 0.35 : 1, s = Math.hypot(o.vx, o.vy) / Math.max(1, o.stats.topSpeed);
+      const k = (solo(w) && o.id === 1) ? 0.35 : 1, s = Math.hypot(o.vx, o.vy) / Math.max(1, o.stats.topSpeed);
       sr = Math.max(sr, s * k); skim = Math.max(skim, (o.skim || 0) * k); grind = Math.max(grind, o.grinding > 0 ? k : 0);
     }
     const f = 42 + 58 * Math.min(sr, 1.5);
@@ -3063,7 +3122,7 @@ const DynRes = {
 // ---- Screen-edge speed lines ----------------------------------------------------------------
 function speedFollow(w) {
   const A = w.orbs[0], B = w.orbs[1];
-  if (w.mode === 'bot') return A.alive ? A : null;
+  if (solo(w)) return A.alive ? A : null;
   if (A.alive && B.alive) return Math.hypot(A.vx, A.vy) / A.stats.topSpeed >= Math.hypot(B.vx, B.vy) / B.stats.topSpeed ? A : B;
   return A.alive ? A : B.alive ? B : null;
 }
@@ -4198,7 +4257,7 @@ function drawWorldUI(w) {
       ctx.stroke();
       ctx.globalCompositeOperation = 'source-over';
     }
-    if ((!o.ai || o.skim>0) && o.inMag > 0.08) {
+    if (((!o.ai && !(w.mode === 'tutorial' && o.id === 1)) || o.skim>0) && o.inMag > 0.08) {
       const a = Math.atan2(o.inY, o.inX), d = r + 16 / z;
       ctx.save();
       ctx.translate(pos.x + Math.cos(a) * d, pos.y + Math.sin(a) * d); ctx.rotate(a); ctx.scale(0.9 / z, 0.9 / z);
@@ -4223,7 +4282,13 @@ function drawWorldUI(w) {
   }
 }
 
-function playerName(w, id) { return w.mode === 'bot' && id === 1 ? 'BOT' : 'P' + (id + 1); }
+function playerName(w, id) {
+  if (w.mode === 'bot') return id ? 'BOT' : 'P1';
+  if (w.mode === 'watch') return id ? 'BOT B' : 'BOT A';
+  if (w.mode === 'tutorial') return id ? 'DUMMY' : 'YOU';
+  return 'P' + (id + 1);
+}
+const diffName = d => d === 'hard' ? 'VETERAN' : 'ROOKIE';
 function tierColor(o) {
   const C = CONFIG.combat, K = CONFIG.colors.tier;
   return o.integrity >= C.integrityHigh ? K.high : o.integrity >= C.integrityLow ? K.mid : K.crit;
@@ -4302,7 +4367,7 @@ function drawLetterbox() {
 function drawOffscreenPointers(w) {
   const pad = 36, topPad = V.safe.top + 70;
   for (const o of w.orbs) {
-    if (!o.alive || (w.mode === 'bot' && o.id === 0)) continue;
+    if (!o.alive || (solo(w) && o.id === 0)) continue;
     const [sx, sy] = worldToScreen(RP[o.id].x, RP[o.id].y);
     if (sx > 20 && sx < V.W - 20 && sy > topPad && sy < V.H - 20) continue;
     const ang = Math.atan2(RP[o.id].y - Cam.y, RP[o.id].x - Cam.x);
@@ -4476,12 +4541,14 @@ function drawHud(w) {
   ctx.lineTo(cx + pw / 2 - c, py + ph); ctx.lineTo(cx - pw / 2 + c, py + ph); ctx.lineTo(cx - pw / 2, py + ph - c); ctx.lineTo(cx - pw / 2, py + c); ctx.closePath();
   ctx.fillStyle = 'rgba(4,8,16,0.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(56,232,255,0.6)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.font = fontPx(900, 22, MONO);
-  ctx.textAlign = 'right'; ctx.fillStyle = orbColor(0); ctx.fillText(String(w.scores[0]), cx - 9, py + 26);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(':', cx, py + 25);
-  ctx.textAlign = 'left'; ctx.fillStyle = orbColor(1); ctx.fillText(String(w.scores[1]), cx + 9, py + 26);
+  const tut = w.mode === 'tutorial', sl = tut ? Tut.step + 1 : w.scores[0], sr = tut ? TUT_STEPS.length : w.scores[1];
+  ctx.textAlign = 'right'; ctx.fillStyle = orbColor(0); ctx.fillText(String(sl), cx - 9, py + 26);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(tut ? '/' : ':', cx, py + 25);
+  ctx.textAlign = 'left'; ctx.fillStyle = tut ? '#8fa3bf' : orbColor(1); ctx.fillText(String(sr), cx + 9, py + 26);
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(160,215,245,0.7)'; ctx.font = fontPx(700, 8, MONO);
-  ctx.fillText(`FT${CONFIG.match.winScore}`, cx, py + 9);
-  ctx.fillText(w.mode === 'bot' ? `BOT // ${w.difficulty === 'hard' ? 'VETERAN' : 'ROOKIE'}` : 'LOCAL 2P', cx, py + ph + 11);
+  ctx.fillText(w.mode === 'tutorial' ? 'DRILL' : `FT${CONFIG.match.winScore}`, cx, py + 9);
+  ctx.fillText(w.mode === 'bot' ? `BOT // ${diffName(w.diffs[1])}` : w.mode === 'watch' ? `${diffName(w.diffs[0])} VS ${diffName(w.diffs[1])}`
+    : w.mode === 'tutorial' ? 'TRAINING' : 'LOCAL 2P', cx, py + ph + 11);
 }
 
 function outlinedText(text, x, y, fill, rim, px) {
@@ -4551,7 +4618,7 @@ function drawKoBanner(w, cx, cy) {
   const sa = clamp((age - 0.16) / 0.2, 0, 1);
   if (sa > 0) {
     ctx.globalAlpha = sa; ctx.font = '800 20px sans-serif';
-    outlinedText(`${playerName(w, w.ko.winner)} SCORES`, cx, cy + fs * 0.62 + (1 - sa) * 12, orbColor(w.ko.winner), null, 20);
+    outlinedText(`${playerName(w, w.ko.winner)} ${w.mode === 'tutorial' && w.ko.winner === 0 ? 'SCORE' : 'SCORES'}`, cx, cy + fs * 0.62 + (1 - sa) * 12, orbColor(w.ko.winner), null, 20);
   }
   ctx.globalAlpha = 1;
 }
@@ -4623,7 +4690,7 @@ function render(w) {
 //  UI — menu, tuning panel, DOM sync, resize
 // =====================================================================
 const $ = id => document.getElementById(id);
-const menuState = { mode: 'bot', diff: 'easy', map: 'nexus' };
+const menuState = { mode: 'bot', diff: 'easy', map: 'nexus', matchup: 'hard-hard' };
 
 function applyCanvasSize() {
   V.dpr = V.dprDev * DynRes.rs;
@@ -4746,7 +4813,7 @@ function drawAtlas(){
     dot(x*s,y*s,6.6,col,5);dot(x*s,y*s,5.6,'#031725');g.fillStyle=col;g.font='bold 9px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(id,x*s,y*s);
   }
   if(!route)for(let i=0;i<2;i++){
-    const [x,y]=m.spawn[i],c=i?(menuState.mode==='bot'?'#ff8c1a':'#ff396e'):'#00edff';
+    const [x,y]=m.spawn[i],c=i?(menuState.mode!=='2p'?'#ff8c1a':'#ff396e'):'#00edff';
     dot(x*s,y*s,5,c,11);dot(x*s,y*s,2.7,'white');
   }
   function path(fn,n=240){
@@ -4781,10 +4848,11 @@ function chooseRoute(n){
 }
 for(const btn of $('paths').children)btn.onclick=()=>chooseRoute(+btn.dataset.path);
 function updateHelp(){
-  const two=menuState.mode==='2p';
-  $('diff-wrap').hidden=two;$('players').classList.toggle('hidden',!two);
-  $('tip').textContent=two?'P1 on the left  ·  P2 on the right':'Move cursor or drag to steer  ·  WASD, arrows or left stick';
-  $('help').innerHTML='<p><b>First to three.</b> Force your rival through a purple rift, or drain their core and finish with a hard hit or wall slam.</p>'+
+  const two=menuState.mode==='2p',watch=menuState.mode==='watch';
+  $('diff-wrap').hidden=two||watch;$('matchup-wrap').hidden=!watch;$('players').classList.toggle('hidden',!two);
+  $('tip').textContent=two?'P1 on the left  ·  P2 on the right':watch?'Sit back while two bots fight it out  ·  Esc for menu':'Move cursor or drag to steer  ·  WASD, arrows or left stick';
+  $('help').innerHTML='<p><b>New here?</b> Press <b>Tutorial</b> for five short combat drills. Choose <b>Bot vs Bot</b> to watch two bots fight; the 1× button in the corner changes playback speed.</p>'+
+    '<p><b>First to three.</b> Force your rival through a purple rift, or drain their core and finish with a hard hit or wall slam.</p>'+
     '<p><b>One stick.</b> Drag anywhere to steer. Hold your direction to accelerate. Flick back to reverse at speed, or aim back at your rival just after a hit to chain a rebound. The ring around your orb turns gold when the rebound flick is ready.</p>'+
     '<p><b>Rail-Kick.</b> Ride a green rail to build speed. Flick 180° while on or next to a rail to kick off it the other way at boosted speed. Good for turning on a chaser. The thin arc around your orb fills while your next kick recharges.</p>'+
     '<p><b>Wall skim.</b> Steer parallel to a wall, rail or pink barrier with a gap of less than 1¼ orb widths. A light strip marks the boost. Closer runs give up to 18% extra top speed. Touching the surface cuts it.</p>'+
@@ -4805,11 +4873,12 @@ function setSeg(segId, attr, val) {
 }
 document.querySelectorAll('#seg-mode button').forEach(b => b.onclick = () => { menuState.mode = b.dataset.mode; setSeg('seg-mode', 'mode', menuState.mode); updateHelp(); });
 document.querySelectorAll('#seg-diff button').forEach(b => b.onclick = () => { menuState.diff = b.dataset.diff; setSeg('seg-diff', 'diff', menuState.diff); });
+document.querySelectorAll('#seg-matchup button').forEach(b => b.onclick = () => { menuState.matchup = b.dataset.mu; setSeg('seg-matchup', 'mu', menuState.matchup); });
 document.querySelectorAll('#seg-map button').forEach(b => b.onclick = () => { menuState.map = b.dataset.map; setSeg('seg-map', 'map', menuState.map); updateHelp(); });
 
 function beginMatch() {
   acc=0;lastT=performance.now();
-  world = createWorld(menuState.mode, menuState.diff, menuState.map);
+  world = createWorld(menuState.mode, menuState.mode === 'watch' ? menuState.matchup : menuState.diff, menuState.map);
   startMatch(world);
   Fx.clear(); Input.reset(); Cam.snap();
   setMenu(false);
@@ -4822,6 +4891,8 @@ function setMenu(open) {
   const resumable=world.phase!=='menu' && world.phase!=='matchEnd';
   $('btn-resume').classList.toggle('hidden',!resumable);
   $('btn-fight').textContent=resumable?'NEW MATCH':'FIGHT';
+  $('btn-speed').classList.toggle('hidden',world.mode!=='watch');
+  Tut.sync();
   if(open){
     $('endcard').classList.add('hidden');
     menuSky();drawAtlas();
@@ -4845,7 +4916,17 @@ $('btn-sound').onclick = () => { setSound(!Settings.sound); syncVfxUi(); };
 $('btn-fight').onclick = beginMatch;
 $('btn-resume').onclick = () => setMenu(false);
 $('btn-menu').onclick = () => setMenu(true);
-$('btn-rematch').onclick = beginMatch;
+$('btn-rematch').onclick = () => {
+  if (world.mode === 'tutorial') { menuState.mode = 'bot'; setSeg('seg-mode', 'mode', 'bot'); updateHelp(); }   // "Fight a bot"
+  beginMatch();
+};
+$('btn-tutorial').onclick = () => Tut.start();
+$('tut-skip').onclick = () => Tut.skip();
+const SPEEDS = [1, 2, 0.5];
+$('btn-speed').onclick = () => {
+  ui.speed = SPEEDS[(SPEEDS.indexOf(ui.speed) + 1) % SPEEDS.length];
+  $('btn-speed').textContent = (ui.speed === 0.5 ? '½' : ui.speed) + '×';
+};
 $('btn-end-menu').onclick = () => setMenu(true);
 $('btn-tuning').onclick = () => $('tuning-panel').classList.toggle('open');
 
@@ -4912,8 +4993,162 @@ function syncDom() {
   $('endcard').classList.toggle('hidden', !end || ui.menuOpen);
   $('topbtns').classList.toggle('hidden',end||ui.menuOpen);
   if(end)$('tuning-panel').classList.remove('open');
-  if (end) $('end-msg').textContent = `${playerName(world, world.matchWinner)} WINS ${world.scores[0]}–${world.scores[1]}`;
+  if (end) {
+    const tut = world.mode === 'tutorial';
+    $('end-msg').textContent = tut ? (Tut.skipped ? 'TRAINING OVER' : 'COURSE COMPLETE')
+      : `${playerName(world, world.matchWinner)} WINS ${world.scores[0]}–${world.scores[1]}`;
+    $('btn-rematch').textContent = tut ? 'Fight a bot' : 'Rematch';
+  }
 }
+
+// =====================================================================
+//  TUTORIAL — five combat drills on the Classic arena.
+//  Runs on the normal sim: it only places orbs, steers the dummy and
+//  reads world.events. Drill 5 swaps the dummy for a Rookie bot.
+// =====================================================================
+const TUT_STEPS = [
+  { title: 'Build speed', goal: 1.2, timed: true,
+    text: '<b>Hold a direction</b> to accelerate: drag, keep the cursor away from your orb, or hold WASD / arrows. Stay above <b>85% of top speed</b> until the bar fills. Avoid the purple rifts in the walls. Falling in costs you the round.' },
+  { title: 'Air-Kick Snap', goal: 3,
+    text: 'At speed, <b>flick hard the opposite way</b>: swipe back, whip the cursor behind your orb, or tap the opposite key. You reverse on the spot and keep most of your speed. <b>Snap 3 times.</b>' },
+  { title: 'Dominant hit', goal: 3,
+    text: 'The orb carrying <b>more momentum into the hit</b> wins it. The loser takes heavy damage and gets launched. A white tether warns of an even clash. <b>Ram the dummy at speed 3 times.</b>' },
+  { title: 'Rebound Return', goal: 2,
+    text: 'The dummy now charges you. Meet it head-on, and <b>as soon as you bounce apart, flick straight back at it</b>. The ring around your orb turns gold when the whip is ready. <b>Land 2 chained follow-up hits.</b>' },
+  { title: 'Finish it', goal: 1,
+    text: 'A sparring bot with a cracked core. Drain it to <b>0%</b> so it <b>shatters</b>, then land one more <b>clean hit</b> or slam it into a wall. A <b>purple rift</b> works too.' }
+];
+const Tut = {
+  step: 0, count: 0, prog: 0, done: false, doneT: 0, pause: 0, skipped: false,
+  note: '', noteCls: '', noteT: 0, dirty: true, shown: -1,
+  start() {
+    acc = 0; lastT = performance.now();
+    world = createWorld('tutorial', 'easy', 'classic');
+    world.round = 1;
+    this.step = 0; this.skipped = false;
+    Input.reset();
+    this.setup(false);
+    setMenu(false);
+  },
+  // Place both orbs for the current drill. keep=true after a reset keeps the drill's progress.
+  setup(keep) {
+    const w = world, S = this.step, A = w.arena, P = w.orbs[0], D = w.orbs[1];
+    D.ai = S === 4 ? makeAI(w, 'easy') : null;
+    placeOrbs(w);
+    w.phase = 'play'; w.phaseTimer = 0; w.ko = null; w.hitStop = 0; w.timeScale = 1; w.goTimer = keep ? 0 : 0.6;
+    w.scores = [0, 0]; w.matchWinner = -1;
+    const put = (o, x, y) => { o.x = o.px = A.cx + x; o.y = o.py = A.cy + y; o.vx = o.vy = 0; };
+    put(P, S >= 2 ? -800 : -700, 0);
+    put(D, S === 2 ? 420 : S >= 3 ? 700 : 0, 0);
+    D.alive = S >= 2;                     // drills 1–2 have no opponent
+    if (S === 4) D.integrity = 30;
+    if (!keep) { this.count = 0; this.prog = 0; this.note = ''; }
+    this.done = false; this.doneT = 0; this.pause = 0;
+    Fx.clear(); CamFx.focus = CamFx.boost = CamFx.ko = CamFx.letter = 0; Cam.snap();
+    this.dirty = true;
+  },
+  // Dummy steering for drills 3 and 4 (drill 5 uses the bot AI).
+  input(out) {
+    const w = world, P = w.orbs[0], D = w.orbs[1], A = w.arena;
+    out.x = out.y = out.mag = 0; out.flick = false; out.override = false;
+    if (!D.alive || D.ai || w.phase !== 'play') return;
+    if (this.step === 2) {                // slow orbit around the middle: an easy moving target
+      const a = Math.atan2(D.y - A.cy, D.x - A.cx) + 0.55;
+      const tx = A.cx + Math.cos(a) * 420 - D.x, ty = A.cy + Math.sin(a) * 420 - D.y, d = Math.hypot(tx, ty) || 1;
+      out.x = tx / d; out.y = ty / d; out.mag = 0.24;
+    } else if (this.step === 3 && this.pause <= 0) {   // charge the player; pause briefly after each hit
+      const tx = P.x - D.x, ty = P.y - D.y, d = Math.hypot(tx, ty) || 1;
+      out.x = tx / d; out.y = ty / d; out.mag = 0.95;
+    }
+  },
+  // Once per sim step, after stepWorld.
+  tick(dt) {
+    const w = world, P = w.orbs[0], D = w.orbs[1];
+    if (w.phase === 'tutReset') { if (this.done) this.next(); else this.setup(true); return; }
+    if (this.noteT > 0 && (this.noteT -= dt) <= 0) { this.note = ''; this.dirty = true; }
+    if (w.phase !== 'play') return;
+    if (this.pause > 0) this.pause -= dt;
+    if (this.step < 4) {                  // drills 1–4: nobody wears down; the dummy visibly regenerates
+      P.integrity = 100; P.shattered = false;
+      if (D.integrity < 100) D.integrity = Math.min(100, D.integrity + 35 * dt);
+      D.shattered = false;
+    }
+    if (this.done) { if ((this.doneT -= dt) <= 0) this.next(); return; }
+    if (this.step === 0 && Math.hypot(P.vx, P.vy) >= 0.85 * P.stats.topSpeed) {
+      this.prog = Math.min(1, this.prog + dt / TUT_STEPS[0].goal); this.dirty = true;
+      if (this.prog >= 1) this.complete();
+    }
+  },
+  consume(ev) {
+    for (const e of ev) {
+      const t = e.type, S = this.step;
+      if (t === 'coreShatter' || t === 'ringOut') {
+        if (e.b === 0) this.say(t === 'ringOut' ? 'You fell into a rift. Resetting…' : 'Your core shattered. Resetting…', 'bad', 3);
+        else if (S === 4 && !this.done) { this.count = 1; this.complete(); }
+        else if (!this.done) this.say('Dummy knocked out. It will respawn.', 'warn', 3);
+        continue;
+      }
+      if (this.done) continue;
+      if (S === 1) { if ((t === 'snap' || t === 'railKick') && e.a === 0) this.bump('Snap!'); }
+      else if (S === 2) {
+        if (t === 'dominantHit' && e.a === 0) this.bump('Dominant hit!');
+        else if (t === 'clash') this.say('Clash: too even. Come in faster.', 'warn', 2);
+        else if (t === 'dominantHit') this.say('It out-muscled you. Build speed first.', 'warn', 2);
+        else if (t === 'graze') this.say('Only a graze. Hit it harder.', 'warn', 2);
+      } else if (S === 3) {
+        const hit = t === 'dominantHit' || t === 'clash';
+        if (hit) this.pause = 0.7;
+        // the hit's chain for the player: dominantHit reports the winner's, clash reports both
+        const chain = t === 'dominantHit' ? (e.a === 0 ? e.chain : 0) : t === 'clash' ? (e.a === 0 ? e.chainA : e.chainB) : 0;
+        if (chain >= 1) this.bump('Chained hit!');
+        else if (t === 'reboundSnap' && e.a === 0) this.say('Rebound! Now connect.', 'good', 1.2);
+        else if (hit) this.say('Now flick back at it!', 'warn', 1.2);
+      } else if (S === 4 && t === 'shatterEnter' && e.a === 1) this.say('Core shattered! One clean hit finishes it.', 'good', 5);
+    }
+  },
+  bump(msg) {
+    this.count++;
+    this.prog = Math.min(1, this.count / TUT_STEPS[this.step].goal);
+    this.say(msg, 'good', 1.2);
+    if (this.count >= TUT_STEPS[this.step].goal) this.complete();
+  },
+  complete() {
+    this.done = true; this.doneT = 1.6; this.prog = 1;
+    this.say(this.step === TUT_STEPS.length - 1 ? 'Course complete!' : 'Drill complete!', 'good', 99);
+  },
+  next() {
+    if (this.step >= TUT_STEPS.length - 1) return this.finish();
+    this.step++; this.setup(false);
+  },
+  finish() {
+    world.phase = 'matchEnd'; world.matchWinner = 0; this.dirty = true;
+  },
+  skip() {
+    if (this.step >= TUT_STEPS.length - 1) { this.skipped = !this.done; this.finish(); }
+    else this.next();
+  },
+  say(text, cls, t) { this.note = text; this.noteCls = cls; this.noteT = t; this.dirty = true; },
+  sync() {
+    const el = $('tut'), show = world.mode === 'tutorial' && !ui.menuOpen && world.phase !== 'matchEnd';
+    if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
+    if (!show || !this.dirty) return;
+    this.dirty = false;
+    const S = TUT_STEPS[this.step], last = this.step === TUT_STEPS.length - 1;
+    if (this.shown !== this.step) {
+      this.shown = this.step;
+      $('tut-step').textContent = `Drill ${this.step + 1} / ${TUT_STEPS.length}`;
+      $('tut-title').textContent = S.title;
+      $('tut-text').innerHTML = S.text;
+      $('tut-skip').textContent = last ? 'End course' : 'Skip drill';
+    }
+    [...$('tut-pips').children].forEach((p, i) => { p.className = i < this.step || (i === this.step && this.done) ? 'done' : i === this.step ? 'now' : ''; });
+    $('tut-fill').style.width = (this.prog * 100).toFixed(1) + '%';
+    el.classList.toggle('ok', this.done);
+    const n = $('tut-note');
+    n.textContent = this.note || (S.timed ? `${Math.round(this.prog * 100)}%` : `${this.count} / ${S.goal}`);
+    n.className = this.note ? this.noteCls : '';
+  }
+};
 
 // =====================================================================
 //  MAIN LOOP — fixed 120 Hz accumulator, then render
@@ -4924,13 +5159,17 @@ function drainEvents() {
   if (!ev.length) return;
   for (const e of ev) { dbg.log.push(e); }
   if (dbg.log.length > 2000) dbg.log.splice(0, dbg.log.length - 2000);
+  if (world.mode === 'tutorial') Tut.consume(ev);
   Fx.consume(ev);
   Sfx.consume(ev);
   ev.length = 0;
 }
 function simStep() {
   Input.step(STEP);
+  const tut = world.mode === 'tutorial';
+  if (tut) Tut.input(Input.out[1]);
   stepWorld(world, Input.out, STEP);
+  if (tut) Tut.tick(STEP);
 }
 
 // One bad frame must not flood the console or freeze the game: catch, log the first error once,
@@ -4965,7 +5204,7 @@ function tick(now) {
   if(world.phase==='matchEnd'&&lastPhase==='matchEnd')return;
   if (!dbg.paused && !ui.menuOpen && world.phase !== 'menu') {
     Input.pollPads();
-    acc += dt;
+    acc += dt * (world.mode === 'watch' ? ui.speed : 1);
     let n = 0;
     while (acc >= STEP && n < CONFIG.sim.maxSubsteps) { simStep(); acc -= STEP; n++; }
     if (acc >= STEP) acc = 0;                         // spiral-of-death guard
@@ -4977,6 +5216,7 @@ function tick(now) {
   Cam.update(world, dt);
   render(world);
   syncDom();
+  Tut.sync();
 }
 
 // =====================================================================
@@ -4988,7 +5228,9 @@ window.__neon = {
   get log() { return dbg.log; },
   clearLog() { dbg.log.length = 0; },
   pause(b = true) { dbg.paused = !!b; },
-  startMatch(mode = 'bot', diff = 'easy', map) { menuState.mode = mode; menuState.diff = diff; if (map) menuState.map = map; beginMatch(); },
+  startMatch(mode = 'bot', diff = 'easy', map) { menuState.mode = mode; if (mode === 'watch') menuState.matchup = diff.includes('-') ? diff : diff + '-' + diff; else menuState.diff = diff; if (map) menuState.map = map; beginMatch(); },
+  tutorial: Tut, startTutorial() { Tut.start(); },
+  get speed() { return ui.speed; },
   startRound() { startRound(world); },
   skipCountdown() { if (world.phase === 'countdown') world.phaseTimer = 0.0001; },
   forcePlay() { world.phase = 'play'; world.goTimer = 0; world.hitStop = 0; world.timeScale = 1; world.ko = null; for (const o of world.orbs) o.alive = true; },
