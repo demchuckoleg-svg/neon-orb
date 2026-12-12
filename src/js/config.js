@@ -1,3 +1,5 @@
+import TUNING_FILE from '../../tuning.json';
+
 // =====================================================================
 //  CONFIG — every tunable number lives here
 // =====================================================================
@@ -148,6 +150,7 @@ export const CONFIG = {
     grazeRestitution: 0.35, grazeDamage: 1.0, grazeLockout: 0.04,
     dmgRefClosing: 3600,        // closing speed that yields max damage
     clashRatio: 1.35,           // momentum ratio below which a hit is a mutual clash
+    clashSkew: 2,               // clash damage bias toward the slower orb: 0 = equal, 2 = scales with the square of momentum share
     domChip: [2, 4], loserDmg: [12, 22], clashDmg: [7, 13],
     damageMul: 1,
     kbMin: 0.12, kbMax: 1.05, kbMul: 1, kbMaxSpeed: 4200,
@@ -251,6 +254,103 @@ function nexusMap(){
   return m;
 }
 CONFIG.maps.nexus=nexusMap();
+
+// ---- More arenas. All use refW = w and refH = h, so every number is a plain offset from the center.
+// Each starts empty and is filled in by a small builder; `blurb` is the menu description.
+function arena(name, w, h, extra) {
+  return Object.assign({ name, w, h, refW: w, refH: h, riftDepth: 160, rifts: [], pillars: [], monoliths: [], railArcs: [],
+    railLines: [], boosts: [], bumpers: [], routes: [], wells: [], gates: [], prisms: [] }, extra);
+}
+const PI = Math.PI, DEG_ = Math.PI / 180;
+
+// Sumo: a tiny ring where most of every wall is rift. Short, vicious rounds.
+function sumoMap() {
+  const m = arena('Sumo', 2600, 2000, { riftDepth: 150, spawn: [[-600, 0], [600, 0]],
+    blurb: '<b>Sumo.</b> A tiny ring with huge rifts in every wall. Any clean hit can be a ring-out, so keep the middle.' });
+  m.rifts.push({ side: 'top', at: .5, width: 900 }, { side: 'bottom', at: .5, width: 900 },
+               { side: 'left', at: .5, width: 700 }, { side: 'right', at: .5, width: 700 });
+  m.bumpers.push([0, 0, 95]);
+  for (const [x, y, a] of [[-1050, -760, PI / 4], [1050, -760, -PI / 4], [-1050, 760, -PI / 4], [1050, 760, PI / 4]]) m.monoliths.push([x, y, 300, 40, a]);
+  m.routes = 'ellipse';
+  return m;
+}
+
+// Gauntlet: a long tube that funnels into rifts at both ends. Speed lanes run behind the rails.
+function gauntletMap() {
+  const m = arena('Gauntlet', 6800, 2400, { spawn: [[-900, 0], [900, 0]],
+    blurb: '<b>Gauntlet.</b> A long tube that funnels into rifts at both ends. Build speed in the outer lanes, then drive your rival down the tube.' });
+  m.rifts.push({ side: 'left', at: .5, width: 900 }, { side: 'right', at: .5, width: 900 },
+               { side: 'top', at: .5, width: 460 }, { side: 'bottom', at: .5, width: 460 });
+  for (const j of [-1, 1]) {
+    // rails split the outer lanes from the floor; the pads in the lanes run clockwise
+    m.railLines.push([-3000, 950 * j, -500, 950 * j], [500, 950 * j, 3000, 950 * j]);
+    m.boosts.push([-1750, 1075 * j, 440, 150, j < 0 ? 0 : 180], [1750, 1075 * j, 440, 150, j < 0 ? 0 : 180]);
+    // speed loops around the two cores, and the funnels at the ends
+    m.pillars.push([1950 * j, 0, 120]);
+    m.routes.push([1950 * j, 0, 560]);
+    m.bumpers.push([1950 * j, -380, 70], [1950 * j, 380, 70]);
+    m.monoliths.push([3000 * j, -760, 380, 44, j * PI / 5], [3000 * j, 760, 380, 44, -j * PI / 5]);
+    // pinball guard in front of the middle rifts
+    m.bumpers.push([-260, 700 * j, 80], [260, 700 * j, 80]);
+  }
+  m.bumpers.push([0, 0, 90]);
+  return m;
+}
+
+// Vortex: a gravity well spins the middle; a broken outer ring guards the corners and opens onto the rifts.
+function vortexMap() {
+  const m = arena('Vortex', 5200, 5200, { spawn: [[-1250, -700], [1250, 700]],
+    blurb: '<b>Vortex.</b> A gravity well spins the middle. Pads on the outer ring push you clockwise, and the bumpers at its gaps can kick you into a rift.' });
+  for (const side of ['top', 'right', 'bottom', 'left']) m.rifts.push({ side, at: .5, width: 620 });
+  m.wells.push([0, 0, 1100]);
+  m.pillars.push([0, 0, 160]);
+  m.railArcs.push([0, 0, 700, 20, 160], [0, 0, 700, 200, 340]);
+  m.boosts.push([0, -470, 300, 140, 0], [0, 470, 300, 140, 180]);
+  m.routes.push([0, 0, 470], [0, 0, 1750]);
+  for (let k = 0; k < 4; k++) {
+    const a = 45 + 90 * k, r = a * DEG_;                 // diagonals: the ring arcs and their clockwise pads
+    m.railArcs.push([0, 0, 2000, a - 26, a + 26]);
+    m.boosts.push([Math.round(Math.cos(r) * 1750), Math.round(Math.sin(r) * 1750), 380, 160, a + 90]);
+    const g = (90 * k) * DEG_;                           // sides: bumpers in the gaps, posts in the corners
+    m.bumpers.push([Math.round(Math.cos(g) * 1550), Math.round(Math.sin(g) * 1550), 72]);
+    m.pillars.push([Math.round(Math.cos(r) * 2950), Math.round(Math.sin(r) * 2950), 90]);
+  }
+  return m;
+}
+// Crossfire: warp gates link opposite corners. A cross of barriers splits the floor.
+function crossfireMap() {
+  const m = arena('Crossfire', 6000, 3800, { spawn: [[-700, -500], [700, 500]],
+    blurb: '<b>Crossfire.</b> Warp gates link opposite corners: dive in and come out behind your rival. Smash the coral prisms in front of them at speed.' });
+  m.rifts.push({ side: 'top', at: .5, width: 520 }, { side: 'bottom', at: .5, width: 520 },
+               { side: 'left', at: .5, width: 440 }, { side: 'right', at: .5, width: 440 });
+  m.gates.push([-2250, -1250, 'A', '#33ffdb'], [2250, 1250, 'A', '#33ffdb'], [2250, -1250, 'B', '#ff8df5'], [-2250, 1250, 'B', '#ff8df5']);
+  m.pillars.push([0, 0, 140]);
+  m.routes.push([0, 0, 620]);
+  m.boosts.push([0, -620, 320, 140, 0], [0, 620, 320, 140, 180]);
+  for (const j of [-1, 1]) {
+    m.monoliths.push([0, 1200 * j, 640, 60, PI / 2], [1650 * j, 0, 860, 60, 0]);
+    m.bumpers.push([-260, 1450 * j, 72], [260, 1450 * j, 72]);
+    m.railLines.push([-1500, 1650 * j, -600, 1650 * j], [600, 1650 * j, 1500, 1650 * j]);
+    for (const i of [-1, 1]) m.prisms.push([1800 * i, 1000 * j, 110]);
+    m.boosts.push([2500 * j, -500 * j, 380, 150, j > 0 ? 90 : 270]);   // side lanes, clockwise
+  }
+  return m;
+}
+Object.assign(CONFIG.maps, { sumo: sumoMap(), gauntlet: gauntletMap(), vortex: vortexMap(), crossfire: crossfireMap() });
+CONFIG.maps.classic.blurb = '<b>Classic.</b> An open dueling floor. Bank off angled walls and line up a shot at a purple rift.';
+CONFIG.maps.xl.blurb = '<b>XL.</b> Four outer hooks and a central ring. Chain boosts and take a shortcut between the rails.';
+CONFIG.maps.circuit.blurb = '<b>Circuit.</b> Three loops, boost lanes and bumper pockets. Skim just off a rail to gain speed.';
+
+// Game-wide overrides from tuning.json (repo root), baked into the build. Keys are dotted paths into
+// CONFIG, e.g. "combat.damageMul". Applied before DEFAULTS, so the Tune panel's reset returns to them.
+export const TUNED_KEYS = [];
+for (const [path, v] of Object.entries(TUNING_FILE)) {
+  if (path.startsWith('_')) continue;
+  const keys = path.split('.'), last = keys.pop();
+  const obj = keys.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), CONFIG);
+  if (!obj || typeof obj[last] !== typeof v) { console.warn(`tuning.json: ignoring "${path}" (unknown setting or wrong type)`); continue; }
+  obj[last] = v; TUNED_KEYS.push(path);
+}
 
 export const DEFAULTS = JSON.parse(JSON.stringify(CONFIG));
 export const STEP = 1 / CONFIG.sim.hz;

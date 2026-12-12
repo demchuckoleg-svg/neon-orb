@@ -1,0 +1,22 @@
+{
+  "_readme": "Game-wide settings for everyone who plays the hosted game. Change a number, commit to main, and the site updates in about a minute. Open the game with ?tune at the end of the link to try values live with sliders, then press 'Copy as tuning.json' and paste the result here. Any setting in src/js/config.js can be added as \"section.name\": value.",
+  "stats.topSpeed": 1800,
+  "stats.accel": 950,
+  "stats.handling": 19.5,
+  "stats.snapKeep": 0.8,
+  "stats.snapCooldown": 0.4,
+  "input.kbTurnRate": 14,
+  "statics.wall": 0.92,
+  "combat.lockout": 0.18,
+  "combat.diMaxDeg": 14,
+  "combat.diRate": 7,
+  "combat.damageMul": 1,
+  "combat.clashRatio": 1.35,
+  "combat.clashSkew": 2,
+  "combat.kbMul": 1,
+  "combat.domBrake": 0.55,
+  "combat.grazeSpeed": 650,
+  "cam.spanRest": 1500,
+  "cam.spanTop": 2150,
+  "match.winScore": 3
+}

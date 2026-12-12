@@ -112,13 +112,17 @@ export function resolveOrbHit(w, A, B) {
 
   if (isClash) {
     const base = lerp(C.clashDmg[0], C.clashDmg[1], sev) * mul;
-    const dmgA = base * chainMul(B), dmgB = base * chainMul(A);   // your chain hurts them
+    // Relative speed: each orb takes damage in proportion to the momentum the *other* orb brought in.
+    // 2 × share is 1 for an exactly even hit; clashSkew sets how hard that bites (0 = both take the same).
+    const tot = Math.max(pA + pB, 1), wA = 2 * pB / tot, wB = 2 * pA / tot, sk = C.clashSkew;
+    const dmgA = base * Math.pow(wA, sk) * chainMul(B), dmgB = base * Math.pow(wB, sk) * chainMul(A);   // your chain hurts them
     applyDamage(w, A, dmgA, hx, hy); applyDamage(w, B, dmgB, hx, hy);
     const resA = kbResistance(A.integrity), resB = kbResistance(B.integrity);
     const kfA = C.kbMin + (C.kbMax - C.kbMin) * (1 - resA), kfB = C.kbMin + (C.kbMax - C.kbMin) * (1 - resB);
     const popFloor = C.minPopSpeed * 0.6;
-    setNormal(A, -nx, -ny, Math.max(closing * C.clashShare * (C.clashBase + kfA) * C.kbMul, popFloor), C.tangentKeep);
-    setNormal(B, nx, ny, Math.max(closing * C.clashShare * (C.clashBase + kfB) * C.kbMul, popFloor), C.tangentKeep);
+    // ...and the slower orb is thrown back harder than the faster one
+    setNormal(A, -nx, -ny, Math.max(closing * C.clashShare * (C.clashBase + kfA) * C.kbMul * Math.pow(wA, sk / 2), popFloor), C.tangentKeep);
+    setNormal(B, nx, ny, Math.max(closing * C.clashShare * (C.clashBase + kfB) * C.kbMul * Math.pow(wB, sk / 2), popFloor), C.tangentKeep);
     A.lastRole = B.lastRole = 'clash';
     pushEvent(w, { type: 'clash', x: hx, y: hy, nx, ny, intensity, speed: closing, a: A.id, b: B.id, dmgA, dmgB, ratio, chainA: A.chain, chainB: B.chain });
     startHitStop(w, C.hitStopClash);

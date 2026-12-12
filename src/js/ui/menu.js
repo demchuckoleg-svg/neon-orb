@@ -90,11 +90,7 @@ function drawAtlas(){
   $('mapname').textContent=m.name+(nexus?'  /  Giant':'');
   $('size').textContent=m.w.toLocaleString('en-US')+' × '+m.h.toLocaleString('en-US');
   $('paths').hidden=!nexus;
-  $('route-info').innerHTML=nexus?hints[route]:({
-    xl:'<b>XL.</b> Four outer hooks and a central ring. Chain boosts and take a shortcut between the rails.',
-    classic:'<b>Classic.</b> An open dueling floor. Bank off angled walls and line up a shot at a purple rift.',
-    circuit:'<b>Circuit.</b> Three loops, boost lanes and bumper pockets. Skim just off a rail to gain speed.'
-  })[menuState.map];
+  $('route-info').innerHTML=nexus?hints[route]:(m.blurb||'');
   const el=$('atlas'),W=el.clientWidth,H=el.clientHeight;
   if(!W||!H)return;
   const d=Math.min(2.5,Math.max(1.5,devicePixelRatio));

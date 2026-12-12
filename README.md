@@ -16,6 +16,29 @@
 - **Bot vs Bot:** Watch two AIs fight. Pick a matchup (Rookie ×2, Mixed, Veteran ×2) and any arena. The `1×` button cycles playback speed (1× / 2× / ½×).
 - **Tutorial:** Five drills on the Classic arena: Build speed → Air-Kick Snap → Dominant hit → Rebound Return → Finish it. A coach panel gives instructions, live feedback and progress, and any drill can be skipped.
 
+## Arenas
+| Arena | Size | Character |
+|---|---|---|
+| Nexus | Giant | Warp gates, gravity wells, breakable prisms, long loops |
+| XL | Large | Four outer hooks and a central ring |
+| Circuit | Medium | Three loops, boost lanes, bumper pockets |
+| Classic | Small | Open dueling floor with angled walls |
+| Sumo | Tiny | Huge rifts in every wall. Any clean hit can be a ring-out |
+| Gauntlet | Long | A tube that funnels into rifts at both ends, speed lanes behind the rails |
+| Vortex | Square | Gravity well in the middle, broken outer ring with clockwise pads |
+| Crossfire | Medium | Warp gates link opposite corners, a cross of barriers splits the floor |
+
+Arena layouts live in `src/js/config.js` (see `sumoMap()` and friends for the simplest examples).
+
+## Game-wide settings (`tuning.json`)
+`tuning.json` in the repo root sets the numbers everyone plays with: speed, damage, knockback, clash balance, rounds to win, camera. It's baked into each build, so to change the game for everyone:
+1. Edit a value in `tuning.json` (on GitHub: open the file → pencil icon → **Commit changes** to `main`).
+2. The site redeploys in about a minute. Installed apps pick it up the next time they open online.
+
+To experiment first, open the game with **`?tune`** at the end of the link (e.g. `…/neon-orb/?tune`). That shows a **Tune** button with live sliders. Regular players never see it. When it feels right, press **Copy as tuning.json** and paste the result over the file. Any value in `CONFIG` (`src/js/config.js`) can be added as `"section.name": value`. Unknown names or wrong types are skipped with a console warning instead of breaking the game.
+
+Useful knobs: `combat.clashSkew` decides how much a head-on clash favors the faster orb (0 = both take the same damage, 2 = default, 4 = heavily), `combat.clashRatio` decides how uneven a hit must be before it counts as a one-sided dominant hit, and `match.winScore` sets the rounds needed to win.
+
 ## Develop
 ```sh
 npm install

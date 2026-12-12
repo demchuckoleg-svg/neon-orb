@@ -84,7 +84,7 @@ function aiThink(w, o, f, ai, P) {
       if (b && navClear(w, o.x, o.y, b.x, b.y, 10)) { mode = 'bank'; ai.bx = b.x; ai.by = b.y; ai.until = w.t + 1.1; } else mode = 'engage';
     } else mode = 'engage';
   }
-  if (mode === 'engage' && P.dodge && d < 520) {
+  if (mode === 'engage' && P.dodge && !chase && d < 520) {   // a stalled bot stops dodging so the fight can't orbit forever
     const fN = -(f.vx * dx + f.vy * dy) / d, mN = (o.vx * dx + o.vy * dy) / d;
     if (fN > 600 && fN * f.stats.mass > P.dodgeRatio * Math.max(mN, 50) * o.stats.mass) {
       mode = 'dodge'; ai.until = w.t + 0.3;
