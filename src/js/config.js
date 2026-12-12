@@ -1,0 +1,256 @@
+// =====================================================================
+//  CONFIG — every tunable number lives here
+// =====================================================================
+export const CONFIG = {
+  sim: { hz: 120, maxSubsteps: 8, seed: 20251211 },
+
+  // Maps. Layout coordinates are offsets from the arena center, in "reference" space that is scaled
+  // to w×h (refW/refH). Angles in degrees unless noted. Screen y points down, so increasing angle = clockwise.
+  maps: {
+    xl: {
+      name: 'XL', w: 7600, h: 5000, refW: 7600, refH: 5000,
+      riftDepth: 170, spawn: [[-1150, 700], [1150, -700]],
+      rifts: [
+        { side: 'top', at: 0.5, width: 520 }, { side: 'bottom', at: 0.5, width: 520 },
+        { side: 'left', at: 0.5, width: 440 }, { side: 'right', at: 0.5, width: 440 }
+      ],
+      pillars: [[0, 0, 180],
+                [-2100, -1150, 130], [2100, -1150, 130], [-2100, 1150, 130], [2100, 1150, 130],   // hook cores
+                [0, -1450, 110], [0, 1450, 110], [0, -2050, 85], [0, 2050, 85],                   // spine + rift guards
+                [-2650, 0, 100], [2650, 0, 100], [-3330, 0, 70], [3330, 0, 70]],                 // side posts + rift guards
+      monoliths: [
+        [-3450, -2150, 420, 46,  Math.PI / 4], [3450, -2150, 420, 46, -Math.PI / 4],
+        [-3450,  2150, 420, 46, -Math.PI / 4], [3450,  2150, 420, 46,  Math.PI / 4],
+        [-1000, -2150, 300, 40, 0], [1000, -2150, 300, 40, 0], [-1000, 2150, 300, 40, 0], [1000, 2150, 300, 40, 0]
+      ],
+      railArcs: [
+        [0, 0, 700, 28, 152], [0, 0, 700, 208, 332],                                  // orbital ring
+        [-2100, -1150, 460, 66.3, 350.3], [2100, -1150, 460, 189.7, 473.7],          // 4 hooks, mouths facing the core
+        [-2100,  1150, 460, 9.7, 293.7],   [2100,  1150, 460, 246.3, 530.3]
+      ],
+      railLines: [
+        [-2700, -1900, -700, -1900], [700, -1900, 2700, -1900],    // north lanes
+        [-2700,  1900, -700,  1900], [700,  1900, 2700,  1900],    // south lanes
+        [-3150, -1750, -3150, -650], [-3150, 650, -3150, 1750],    // west lanes
+        [ 3150, -1750,  3150, -650], [ 3150, 650,  3150, 1750]     // east lanes
+      ],
+      boosts: [
+        [0, 440, 320, 160, 180], [0, -440, 320, 160, 0],                                    // ring, clockwise
+        [-2354, -1289, 260, 140, 298.7], [2354, -1289, 260, 140, 61.3],                     // hook backs, clockwise
+        [-2354, 1289, 260, 140, 241.3], [2354, 1289, 260, 140, 118.7],
+        [-1700, -2200, 480, 180, 180], [1700, -2200, 480, 180, 0],                          // N/S lanes fire away from rifts
+        [-1700,  2200, 480, 180, 180], [1700,  2200, 480, 180, 0],
+        [-3480, -1200, 420, 170, 270], [-3480, 1200, 420, 170, 90],                         // W/E lanes fire away from rifts
+        [ 3480, -1200, 420, 170, 270], [ 3480, 1200, 420, 170, 90]
+      ],
+      bumpers: [[-1300, -170, 62], [-1300, 170, 62], [-1490, 0, 62],     // pinball triads at the ring mouths
+                [1300, -170, 62], [1300, 170, 62], [1490, 0, 62],
+                [-1300, -1500, 70], [1300, -1500, 70], [-1300, 1500, 70], [1300, 1500, 70]],
+      routes: [[0, 0, 440], [-2100, -1150, 290], [2100, -1150, 290], [-2100, 1150, 290], [2100, 1150, 290]]
+    },
+    circuit: {
+      name: 'Circuit', w: 5400, h: 3600, refW: 5400, refH: 3600,
+      riftDepth: 150, spawn: [[-980, 0], [980, 0]],
+      rifts: [
+        { side: 'top', at: 0.5, width: 460 }, { side: 'bottom', at: 0.5, width: 460 },
+        { side: 'left', at: 0.5, width: 380 }, { side: 'right', at: 0.5, width: 380 }
+      ],
+      // [dx, dy, r]
+      pillars: [[0, 0, 170], [-1650, 0, 120], [1650, 0, 120],
+                [-2200, -760, 90], [2200, -760, 90], [-2200, 760, 90], [2200, 760, 90],
+                [0, -1240, 80], [0, 1240, 80]],
+      // [dx, dy, w, h, angleRad]
+      monoliths: [
+        [-2330, -1430, 380, 44,  Math.PI / 4], [2330, -1430, 380, 44, -Math.PI / 4],
+        [-2330,  1430, 380, 44, -Math.PI / 4], [2330,  1430, 380, 44,  Math.PI / 4]
+      ],
+      // Rails: grindable loop walls. Arc: [dx, dy, R, fromDeg, toDeg] (clockwise sweep). Line: [ax, ay, bx, by]
+      railArcs: [
+        [0, 0, 640, 28, 152], [0, 0, 640, 208, 332],          // Orbital ring around the core, open left + right
+        [-1650, 0, 430, 38, 322],                              // west hook, mouth facing the core
+        [1650, 0, 430, 218, 502]                               // east hook, mouth facing the core
+      ],
+      railLines: [
+        [-2050, -1240, -700, -1240], [700, -1240, 2050, -1240],   // north speed lanes
+        [-2050,  1240, -700,  1240], [700,  1240, 2050,  1240]    // south speed lanes
+      ],
+      // Boost pads: [dx, dy, length, width, dirDeg]
+      boosts: [
+        [0, 405, 300, 150, 180], [0, -405, 300, 150, 0],         // orbital ring, clockwise
+        [-1925, 0, 260, 140, 270], [1925, 0, 260, 140, 90],      // backs of the hooks, clockwise
+        [-1450, -1520, 420, 170, 180], [1450, -1520, 420, 170, 0],  // north lanes fire away from the rift
+        [-1450,  1520, 420, 170, 180], [1450,  1520, 420, 170, 0]   // south lanes
+      ],
+      // Bumpers: [dx, dy, r] — kick you away faster than you came in
+      bumpers: [[-900, -880, 70], [900, -880, 70], [-900, 880, 70], [900, 880, 70]],
+      // Bot speed-building loops: [dx, dy, R] circles followed clockwise
+      routes: [[0, 0, 405], [-1650, 0, 275], [1650, 0, 275]]
+    },
+    classic: {
+      name: 'Classic', w: 3200, h: 2200, refW: 4400, refH: 3000,
+      riftDepth: 150, spawn: [[-700, 0], [700, 0]], spawnAbs: true,
+      rifts: [
+        { side: 'top', at: 0.5, width: 460 }, { side: 'bottom', at: 0.5, width: 460 },
+        { side: 'left', at: 0.5, width: 380 }, { side: 'right', at: 0.5, width: 380 }
+      ],
+      pillars: [[-780, -540, 85], [780, -540, 85], [-780, 540, 85], [780, 540, 85]],
+      monoliths: [
+        [-1480, -920, 340, 44,  Math.PI / 4], [1480, -920, 340, 44, -Math.PI / 4],
+        [-1480,  920, 340, 44, -Math.PI / 4], [1480,  920, 340, 44,  Math.PI / 4]
+      ],
+      railArcs: [], railLines: [], boosts: [], bumpers: [],
+      routes: 'ellipse'
+    }
+  },
+
+  // Track pieces
+  track: {
+    railKeep: 0.97,          // speed kept on a hard rail hit
+    grindSpeed: 560,         // impact speed into a rail below which you always grind along it (no speed loss)
+    grindSin: 0.47,          // ...or any contact shallower than ~28° grinds, however fast
+    grindRestitution: 0.1,
+    railAccel: 750,          // u/s² acceleration gained while grinding a rail
+    railCap: 1.22,           // × top speed cap while grinding
+    railGrace: 0.50,         // s of reduced overspeed brake after peeling off a rail
+    railKickKeep: 1.12,      // × speed kept on a Rail-Kick 180° reversal (counter-attack vs chasers)
+    railKickReach: 75,       // distance from a rail surface that qualifies for a Rail-Kick
+    railKickHitStop: 0.024,
+    bumperHitStop: 0.018,
+    prismHitStop: 0.018,
+    boostAccel: 3400,        // u/s² along the pad direction while on a pad
+    boostCap: 1.4,           // × top speed
+    bumperKick: 1.12, bumperMin: 1250, bumperCap: 1.5   // exit speed = max(in × kick, min), capped at cap × top speed
+  },
+
+  // Per-orb stats (copied into every orb so classes can override later)
+  stats: { r: 28, mass: 1, topSpeed: 1800, accel: 950, handling: 19.5, snapKeep: 0.80, snapCooldown: 0.40 },
+
+  move: {
+    snapMinAngle: 2.35,       // rad (~135 deg) between velocity and stick to trigger Air-Kick
+    snapMinSpeed: 420, snapMinKeepSpeed: 380, snapHitStop: 0.014,
+    snapBuffer: 0.095,        // s input buffer so early reverse flicks fire on the first legal frame
+    handlingSpeedCurve: 1.8,  // scales turn rate down with speed^2 so high-speed jousts commit cleanly
+    glideDrag: 1.8, lockoutDrag: 0.25, carveLoss: 0.06, spinBleed: 0.45, overspeedBrake: 0.45,
+    standStartSpeed: 45, inputDeadzone: 0.05
+  },
+
+  statics: { wall: 0.92, pillar: 0.94, monolith: 0.96, fxMinSpeed: 240 },
+  nav: { cell: 80, clearance: 34, repath: 0.35 },
+
+  combat: {
+    lockout: 0.18,              // base rebound lockout (s)
+    lockoutLowBonus: 1.0,       // extra lockout fraction at 0 resistance
+    domLockoutFrac: 0.25,       // dominant orb's lockout as fraction of base
+    shatterLockoutMin: 0.40,    // loser that is shattered gets at least this (slam window)
+    diMaxDeg: 14, diRate: 7,    // Directional Influence: max nudge angle, rad/s of correction
+    pairCooldown: 0.10,         // min time between damaging orb-orb hits
+    grazeSpeed: 650,            // closing speed below which contact is a graze
+    grazeRestitution: 0.35, grazeDamage: 1.0, grazeLockout: 0.04,
+    dmgRefClosing: 3600,        // closing speed that yields max damage
+    clashRatio: 1.35,           // momentum ratio below which a hit is a mutual clash
+    domChip: [2, 4], loserDmg: [12, 22], clashDmg: [7, 13],
+    damageMul: 1,
+    kbMin: 0.12, kbMax: 1.05, kbMul: 1, kbMaxSpeed: 4200,
+    resHigh: 0.85, resMid: 0.10,      // knockback resistance at >=70% and at 30% integrity
+    integrityHigh: 70, integrityLow: 30,
+    domBrake: 0.55, sepSpeed: 540, minPopSpeed: 760, tangentKeep: 0.92,
+    clashShare: 0.5, clashBase: 0.35,
+    hitStopClash: 0.085, hitStopDom: 0.05, hitStopKO: 0.20,
+    // Rebound Return: after any orb-orb hit, a flick back toward the opponent within the window
+    // cancels lockout (from reboundCancelAt of it), ignores snap cooldown, keeps the bounce speed and
+    // gets a little aim help. Hits landed off a Rebound Return chain for bonus damage.
+    reboundWindow: 0.5, reboundCancelAt: 0.42, reboundKeep: 1.08, reboundMinSpeed: 1350,
+    reboundAimDeg: 22, reboundChainBonus: 0.15, reboundChainMax: 4, reboundHitStop: 0.03,
+    clashLockoutMul: 1.0,
+    shatterMinClosing: 900,     // clean-hit threshold for Core Shatter KO
+    slamMinSpeed: 600           // normal impact speed into a wall/obstacle (while shattered + in lockout) that KOs
+  },
+
+  input: { stickRadius: 52, kbTurnRate: 14, kbIdleReset: 0.30, padDeadzone: 0.2 },
+
+  cam: {
+    spanRest: 1500, spanTop: 2150,   // world units the SHORTER screen side spans
+    spanMax2P: 3400, fitMargin: 260,
+    lookAhead: 0.14, followRate: 7.5, zoomRate: 4.5, minOrbPx: 11, edgeMargin: 220,
+    duelFar: 2600, duelNear: 1500,    // bot mode: start / finish pulling the opponent into frame
+    duelMaxOut: 0.62                  // ...but never zoom out past this fraction of the normal zoom
+  },
+
+  match: { winScore: 3, countdown: 2.4, roundEnd: 2.8, koSlowmo: 0.3, koSlowmoDur: 0.7 },
+
+  bot: {
+    lowIntegrity: 45, riftAvoid: 0.6, riftAvoidLow: 1.0,   // look-ahead seconds
+    easy: { interval: 0.16, lead: 0.55, engageSpeed: 0.55, dodge: false, dodgeRatio: 1.8, bankChance: 0.08, retreatTime: 0.8, mag: 0.9,  noise: 0.30, reboundChance: 0.35 },
+    hard: { interval: 0.06, lead: 1.00, engageSpeed: 0.78, dodge: true,  dodgeRatio: 1.5, bankChance: 0.30, retreatTime: 1.2, mag: 1.0,  noise: 0.04, reboundChance: 0.8 }
+  },
+
+  colors: {
+    orb: ['#00e5ff', '#ff3b6b'], orbFill: ['#eafcff', '#ffe6ed'],
+    bot: '#ff8c1a', botFill: '#fff0dc', lockout: '#ffd166',     // bot is orange so it never reads as a human P2
+    wall: '#00e5ff', pillar: '#35c9ff', monolith: '#ff55ee', rift: '#b04bff',
+    rail: '#b6ff3b', boost: '#b6ff3b', bumper: '#ffe14d', chain: '#ffcf3a', tech: '#38e8ff',
+    tier: { high: '#37f2a0', mid: '#ffd166', crit: '#ff4d6d' }
+  }
+};
+// Rotational symmetry gives both spawns the same approaches and escape routes.
+function nexusMap(){
+  const m={name:'Nexus',w:14400,h:9000,refW:14400,refH:9000,riftDepth:180,spawn:[[-1400,0],[1400,0]],
+    rifts:[],pillars:[],monoliths:[],bumpers:[],railLines:[],railArcs:[],boosts:[],routes:[],
+    wells:[],gates:[],prisms:[]};
+  for(const side of ['top','bottom','left','right']){
+    m.rifts.push({side,at:.5,width:610});
+    if(side==='top'||side==='bottom')for(const at of [.19,.81])m.rifts.push({side,at,width:480});
+  }
+  for(const sign of [-1,1]){
+    const rot=sign===1?0:180;
+    const add=(arr,x,y,...p)=>arr.push([x*sign,y*sign,...p]);
+    const line=(x,y,X,Y)=>add(m.railLines,x,y,X*sign,Y*sign);
+    const arc=(x,y,r,a,b)=>add(m.railArcs,x,y,r,a+rot,b+rot);
+    const pad=(x,y,a,l=440,d=175)=>add(m.boosts,x,y,l,d,a+rot);
+    // A broad figure eight with entry gaps on both sides of each lobe.
+    add(m.wells,0,1240,685);
+    add(m.pillars,0,1240,125);
+    add(m.routes,0,1240,535);
+    arc(0,1240,875,24,156);arc(0,1240,875,204,336);
+    pad(0,710,0,380,155);pad(0,1770,180,380,155);
+    add(m.prisms,1920,0,104);
+    add(m.bumpers,1540,515,74);add(m.bumpers,1540,-515,74);
+    // Second crossing and split chicanes on the way to the north/south lanes.
+    line(1070,920,1970,1820);line(2100,2300,1280,3120);
+    line(-1060,1560,-2060,2560);
+    add(m.monoliths,0,2830,750,76,0);
+    add(m.prisms,0,3540,127);
+    for(const j of [-1,1]){
+      add(m.bumpers,660*j,2450,91);add(m.pillars,980*j,3550,123);
+      line(1550*j,3630,5260*j,3630);
+      pad(2870*j,4050,180,670,215);
+      add(m.monoliths,6600*j,3900,820,70,Math.PI/4*j);
+    }
+    // Long outer returns with an inside cut, two banked entries and a pinball pocket.
+    for(const j of [-1,1]){
+      const y=2110*j;
+      arc(4770,y,1090,-72,72);
+      arc(4770,y,1090,122,238);
+      add(m.routes,4770,y,780);
+      add(m.pillars,4770,y,182);
+      add(m.bumpers,4490,y-330,82);add(m.bumpers,5050,y+330,82);
+      pad(5530,y,90);pad(4010,y,270);
+      line(6260,850*j,6260,2930*j);
+      add(m.monoliths,2730,1210*j,630,65,-j*Math.PI/4);
+      add(m.prisms,3130,2270*j,121);
+    }
+    // Switchbacks guarding the side rifts. Straight shots still pass through the middle.
+    line(3600,-675,4650,-315);line(3600,675,4650,315);
+    pad(4020,0,180,580,172);
+    add(m.bumpers,5240,0,115);
+    add(m.pillars,5840,425,100);add(m.pillars,5840,-425,100);
+    pad(6690,1850,90,615,200);pad(6690,-1850,90,615,200);
+    add(m.gates,2650,0,'A','#33ffdb');add(m.gates,2830,3030,'B','#ff8df5');
+    add(m.wells,6480,0,470);
+  }
+  return m;
+}
+CONFIG.maps.nexus=nexusMap();
+
+export const DEFAULTS = JSON.parse(JSON.stringify(CONFIG));
+export const STEP = 1 / CONFIG.sim.hz;

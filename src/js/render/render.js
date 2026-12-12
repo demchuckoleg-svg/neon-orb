@@ -1,0 +1,62 @@
+import { ctx } from '../state.js';
+import { RT, V } from './core.js';
+import { QL } from './quality.js';
+import { Settings } from './settings.js';
+import { IF, NODASH } from './particles.js';
+import { Fx } from './fx.js';
+import { Cam, PostFx } from './camera.js';
+import { drawSpeedLines } from './speed.js';
+import { Vig, drawNexus, drawSkim } from './stage.js';
+import { drawArena, drawDust, drawProximityLight, drawRifts, drawTether, drawTrack, updateViewRect } from './arena.js';
+import { Bloom, Flares, drawOrbTech } from './tech.js';
+import { drawAfterburners, drawFx, drawGhosts, drawObstacles, drawOrb, drawTrails } from './orbs.js';
+import { drawImpactFrame, drawLetterbox, drawScreenUI, drawWorldUI } from './hud.js';
+
+export function render(w) {
+  // Reset canvas state every frame so a draw that threw mid-save() can't leave transforms/alpha stacked.
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.setLineDash(NODASH);
+  const Z = Cam.zoom * (1 + Fx.punch);
+  V.zoom = Z; RT.z = Z;
+  const short = Math.min(V.W, V.H), shk = (Settings.reduceFlash ? 0.25 : 1) * short * 0.014 * Fx.trauma * Fx.trauma, tt = Fx.rt;
+  RT.ox = Fx.kx + shk * (Math.sin(tt * 61.3) * 0.6 + Math.sin(tt * 113.7 + 1.7) * 0.4);
+  RT.oy = Fx.ky + shk * (Math.sin(tt * 71.9 + 0.6) * 0.6 + Math.sin(tt * 97.1 + 2.9) * 0.4);
+  ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, V.W, V.H);
+  ctx.save();
+  ctx.translate(V.W / 2 + RT.ox, V.H / 2 + RT.oy);
+  if (Math.abs(Cam.rot) > 1e-4) ctx.rotate(Cam.rot);
+  ctx.scale(Z, Z);
+  ctx.translate(-Cam.x, -Cam.y);
+  updateViewRect();
+  drawArena(w);
+  drawNexus(w);
+  drawRifts(w);
+  drawTrack(w);
+  drawObstacles(w);
+  drawSkim(w);
+  if (QL.lightPool) drawProximityLight(w);
+  drawTrails(w);
+  drawAfterburners(w);
+  drawTether(w);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'miter';
+
+  if(!IF.on)drawGhosts();
+  for (const o of w.orbs) drawOrb(o);
+  drawOrbTech(w);
+  drawFx();
+  Flares.draw();
+  if(!IF.on||IF.t>IF.dur*.55)drawWorldUI(w);
+  ctx.restore();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawDust();
+  Bloom.draw();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawSpeedLines();
+  Vig.draw();
+  drawImpactFrame(w);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  if (QL.post) PostFx.draw();
+  drawLetterbox();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawScreenUI(w);
+}

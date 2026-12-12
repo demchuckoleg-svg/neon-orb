@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Neon Orb</title>
+<meta name="description" content="Neon Orb: a 1v1 physics combat game. Play a bot, a friend on the same screen, or watch two bots fight." />
+<meta name="theme-color" content="#07090f" />
+<meta name="apple-mobile-web-app-title" content="Neon Orb" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="./src/styles.css" />
+
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="safe"></div>
+
+<div id="topbtns">
+  <button id="btn-menu">Menu</button>
+  <button id="btn-speed" class="hidden" title="Playback speed">1×</button>
+  <button id="btn-tuning">Tune</button>
+</div>
+<div id="tuning-panel"></div>
+<div id="errbar" class="hidden"></div>
+
+<div id="menu">
+  <div class="deck">
+    <header>
+      <div class="logo">NEON ORB</div>
+      <div class="tag">PvP Combat Sandbox</div>
+    </header>
+    <div class="card">
+      <section class="setup">
+        <h2>Opponent</h2>
+        <div class="seg" id="seg-mode">
+          <button data-mode="bot" class="active">vs Bot</button>
+          <button data-mode="2p">Local 2P</button>
+          <button data-mode="watch">Bot vs Bot</button>
+        </div>
+        <div id="diff-wrap">
+          <h2>Difficulty</h2>
+          <div class="seg" id="seg-diff">
+            <button data-diff="easy" class="active">Rookie</button>
+            <button data-diff="hard">Veteran</button>
+          </div>
+        </div>
+        <div id="matchup-wrap" hidden>
+          <h2>Matchup</h2>
+          <div class="seg" id="seg-matchup">
+            <button data-mu="easy-easy">Rookie ×2</button>
+            <button data-mu="easy-hard">Mixed</button>
+            <button data-mu="hard-hard" class="active">Veteran ×2</button>
+          </div>
+        </div>
+        <div id="players" class="hidden"><h2>Shared screen</h2><p>Drag on your side of the screen.<br>P1 uses WASD and P2 uses arrows.</p></div>
+        <h2>Arena</h2>
+        <div class="seg" id="seg-map">
+          <button data-map="nexus" class="active">Nexus</button>
+          <button data-map="xl">XL</button>
+          <button data-map="circuit">Circuit</button>
+          <button data-map="classic">Classic</button>
+        </div>
+        <div class="actions">
+          <button id="btn-resume" class="hidden big">RESUME</button>
+          <button id="btn-fight" class="big">FIGHT</button>
+        </div>
+      </section>
+      <section class="display">
+        <div class="maphead"><h2 id="mapname"></h2><span id="size"></span></div>
+        <div class="mapview"><canvas id="atlas" aria-label="Arena layout and routes"></canvas></div>
+        <div id="paths" class="seg" aria-label="Show route">
+          <button data-path="0" class="active">Overview</button>
+          <button data-path="1">Core loops</button>
+          <button data-path="2">Outer loop</button>
+          <button data-path="3">Warp run</button>
+        </div>
+        <p id="route-info"></p>
+      </section>
+      <footer>
+        <div id="tip">Drag anywhere to steer</div>
+        <button id="btn-tutorial">Tutorial</button>
+        <button id="how">How to play</button>
+        <button id="options">Settings</button>
+      </footer>
+    </div>
+  </div>
+</div>
+<dialog id="sheet" class="card">
+  <div class="maphead"><h2 id="sheet-title"></h2><button id="close" aria-label="Close">×</button></div>
+  <div id="help"></div>
+  <div id="controls" hidden>
+    <div class="opt-row">
+      <span class="opt-label">Quality</span>
+      <div class="seg" id="seg-quality">
+        <button data-q="auto" class="active">Auto</button>
+        <button data-q="high">High</button>
+        <button data-q="low">Low</button>
+      </div>
+    </div>
+    <button id="btn-reduce" class="toggle">Reduce flashes &amp; shake</button>
+    <button id="btn-sound" class="toggle">Sound: On</button>
+  </div>
+</dialog>
+
+<div id="tut" class="hidden" aria-live="polite">
+  <div class="tut-top"><span id="tut-step"></span><span id="tut-pips"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div id="tut-title"></div>
+  <p id="tut-text"></p>
+  <div class="tut-bar"><i id="tut-fill"></i></div>
+  <div class="tut-foot"><span id="tut-note"></span><button id="tut-skip">Skip drill</button></div>
+</div>
+
+<div id="endcard" class="hidden">
+  <div class="card">
+    <div class="msg" id="end-msg"></div>
+    <button id="btn-rematch" class="big">Rematch</button>
+    <button id="btn-end-menu">Menu</button>
+  </div>
+</div>
+
+<script type="module" src="./src/js/main.js"></script>
+</body>
+</html>
