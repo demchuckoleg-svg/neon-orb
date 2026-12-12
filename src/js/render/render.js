@@ -9,6 +9,7 @@ import { drawSpeedLines } from './speed.js';
 import { Vig, drawNexus, drawSkim } from './stage.js';
 import { drawArena, drawDust, drawProximityLight, drawRifts, drawTether, drawTrack, updateViewRect } from './arena.js';
 import { Bloom, Flares, drawOrbTech } from './tech.js';
+import { Comet } from './comet.js';
 import { drawAfterburners, drawFx, drawGhosts, drawObstacles, drawOrb, drawTrails } from './orbs.js';
 import { drawImpactFrame, drawLetterbox, drawScreenUI, drawWorldUI } from './hud.js';
 
@@ -35,7 +36,9 @@ export function render(w) {
   drawObstacles(w);
   drawSkim(w);
   if (QL.lightPool) drawProximityLight(w);
+  Comet.drawDim();
   drawTrails(w);
+  Comet.drawTails(w, Fx.ft);
   drawAfterburners(w);
   drawTether(w);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'miter';
@@ -44,6 +47,7 @@ export function render(w) {
   for (const o of w.orbs) drawOrb(o);
   drawOrbTech(w);
   drawFx();
+  Comet.drawBursts();
   Flares.draw();
   if(!IF.on||IF.t>IF.dur*.55)drawWorldUI(w);
   ctx.restore();

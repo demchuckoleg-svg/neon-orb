@@ -191,8 +191,8 @@ export const CONFIG = {
 
   bot: {
     lowIntegrity: 45, riftAvoid: 0.6, riftAvoidLow: 1.0,   // look-ahead seconds
-    easy: { interval: 0.16, lead: 0.55, engageSpeed: 0.55, dodge: false, dodgeRatio: 1.8, bankChance: 0.08, retreatTime: 0.8, mag: 0.9,  noise: 0.30, reboundChance: 0.35 },
-    hard: { interval: 0.06, lead: 1.00, engageSpeed: 0.78, dodge: true,  dodgeRatio: 1.5, bankChance: 0.30, retreatTime: 1.2, mag: 1.0,  noise: 0.04, reboundChance: 0.8 }
+    easy: { interval: 0.16, lead: 0.55, engageSpeed: 0.55, dodge: false, dodgeRatio: 1.8, bankChance: 0.08, retreatTime: 0.8, mag: 0.9,  noise: 0.30, reboundChance: 0.35, tactic: 0.5 },
+    hard: { interval: 0.06, lead: 1.00, engageSpeed: 0.78, dodge: true,  dodgeRatio: 1.5, bankChance: 0.30, retreatTime: 1.2, mag: 1.0,  noise: 0.04, reboundChance: 0.8, tactic: 1 }
   },
 
   colors: {

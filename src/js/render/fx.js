@@ -12,6 +12,16 @@ import { Cam, CamFx, PostFx } from './camera.js';
 import { updateSpeedLines } from './speed.js';
 import { railPoint } from './arena.js';
 import { Flares } from './tech.js';
+import { Comet } from './comet.js';
+
+// A Rush strike: starburst + sparkle, crystal shards and a red-orange spark spray, like a comet hit.
+function rushStrike(x, y, chain, who, nx, ny) {
+  const M = QL.sparkMul, c = orbColor(who), s = 95 + 22 * Math.min(chain, 3);
+  Comet.burst(x, y, s, c, 0, 0.42);
+  spray(PK_SHARD, x, y, Math.round(9 * M) + 3, nx, ny, 1.6, 300, 1100, 0.25, 0.55, 7, '#d8ecff', 3);
+  spray(PK_SPARK, x, y, Math.round(18 * M) + 4, 1, 0, Math.PI, 400, 1500, 0.2, 0.5, 2.2, '#ff5a3c', 2.4);
+  spray(PK_SPARK, x, y, Math.round(12 * M) + 3, nx, ny, 0.9, 500, 1700, 0.15, 0.4, 2, '#ffc27a', 2.6);
+}
 
 function chainFx(F, x, y, chain, who) {
   const K = CONFIG.colors, n = Math.min(chain + 1, 5);
@@ -42,7 +52,7 @@ export const Fx = {
     for (const P of [this.rings, this.texts, this.ghosts, this.ripples, this.blooms, this.beams, this.flashes]) for (const p of P) p.on = false;
     for (const tr of this.trails) { tr.n = 0; tr.head = 0; tr.snapUntil = -1; tr.brk = false; }
     this.trauma = 0; this.kx = this.ky = 0; this.punch = 0; this.shake = 0;
-    IF.on = false;
+    IF.on = false; Comet.clear();
     for (const r of RiftFx) { r.flare = 0; }
     for (const s of OS) { s.win = 0; s.hudShown = s.hudGhost = 100; s.hudHold = 0; s.hudHit = 0; }
   },
@@ -131,7 +141,7 @@ export const Fx = {
         this.bloom(e.x, e.y, 90 + 140 * I, '#ffffff', 0.16, true);
         Flares.add(e.x, e.y, 46 + 50 * I, '#bff6ff', 0.32 + 0.2 * I);
         if (I > 0.55) PostFx.glitch(0.35 + 0.4 * I);
-        { const ch = Math.max(e.chainA || 0, e.chainB || 0); if (ch > 0) chainFx(this, e.x, e.y, ch, (e.chainA || 0) >= (e.chainB || 0) ? e.a : e.b); }
+        { const ch = Math.max(e.chainA || 0, e.chainB || 0), who = (e.chainA || 0) >= (e.chainB || 0) ? e.a : e.b; if (ch > 0) { chainFx(this, e.x, e.y, ch, who); rushStrike(e.x, e.y, ch, who, who === e.a ? e.nx : -e.nx, who === e.a ? e.ny : -e.ny); } }
         if (I >= 0.22) this.impactFrame(0, e.x, e.y, I, -1,e.nx,e.ny);
         if (!solo(w) || e.a === 0 || e.b === 0) { CamFx.focus = Math.max(CamFx.focus, 0.4 + 0.6 * I); CamFx.fx = e.x; CamFx.fy = e.y; }
         if (I > 0.35) PostFx.zoomBlur(0.2 + 0.5 * I, e.x, e.y);
@@ -159,7 +169,7 @@ export const Fx = {
         this.spawnRing(e.x, e.y, 10, 100 + 180 * I, cD, 5, 0.34, { kind: RING_CRESCENT, nx: e.nx, ny: e.ny, delay: 0.04 });
         this.bloom(e.x, e.y, 70 + 110 * I, '#ffffff', 0.13, true);
         Flares.add(e.x, e.y, 40 + 50 * I, cD, 0.28 + 0.2 * I);
-        if (e.chain > 0) chainFx(this, e.x, e.y, e.chain, e.a);
+        if (e.chain > 0) { chainFx(this, e.x, e.y, e.chain, e.a); rushStrike(e.x, e.y, e.chain, e.a, e.nx, e.ny); }
         else if (I > 0.6) PostFx.glitch(0.3 * I);
         // damage pops: loser big (white, loser-colored outline), winner small chip in its own color
         const L = w.orbs[e.b], D = w.orbs[e.a], z = RT.z || 0.4;
@@ -261,6 +271,7 @@ export const Fx = {
         this.bloom(o.x, o.y, 90, K.chain, 0.16, true);
         Flares.add(o.x, o.y, 44, c, 0.26);
         this.trails[e.a].snapUntil = this.ft + 0.35;
+        Comet.burst(o.x, o.y, 230 + 40 * Math.min(e.chain || 0, 3), '#b98cff', 1, 0.3);
         if (!solo(w) || e.a === 0) PostFx.shock(0.25, e.nx, e.ny);
         this.addTrauma(0.08); this.kick(e.nx, e.ny, 4);
         break;
@@ -390,6 +401,8 @@ export const Fx = {
       }
       while (tr.n > 0 && (ft - tr.t[tr.head] > QL.trailAge || tr.n > QL.trailPts)) { tr.head = (tr.head + 1) % TRN; tr.n--; }
     }
+
+    Comet.update(w, ft, fdt, rdt);
 
     // particles
     if (fdt > 0) {

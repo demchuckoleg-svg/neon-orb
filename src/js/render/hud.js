@@ -11,6 +11,15 @@ import { Fx } from './fx.js';
 import { Cam, CamFx } from './camera.js';
 import { MONO, fontPx, visualRadius } from './orbs.js';
 import { TUT_STEPS, Tut } from '../tutorial.js';
+import { STYLE_NAMES } from '../sim/ai.js';
+
+const MOVE_NAMES = { rim: 'OUTSIDE TRACK', grind: 'RAIL GRIND', escape: 'BOOST ESCAPE' };
+function orbTag(o, barW) {
+  if (barW < 120) return '';
+  if (!o.ai) return ' // CORE';
+  const mv = MOVE_NAMES[o.ai.mode];
+  return ' // ' + (STYLE_NAMES[o.ai.style] || 'BOT') + (mv && barW >= 200 ? ' > ' + mv : '');
+}
 
 export function drawWorldUI(w) {
   const z = RT.z, LOCK = CONFIG.colors.lockout;
@@ -290,7 +299,7 @@ function drawHud(w) {
     ctx.fillText(`${o.skim>0?'SKIM':'SPD'} ${String(Math.round(sp)).padStart(4, '0')}`, left ? x0 + barW : x0, sy + 8);
     // labels
     ctx.font = fontPx(800, 11, MONO); ctx.textAlign = left ? 'left' : 'right'; ctx.fillStyle = col;
-    ctx.fillText(playerName(w,i)+(barW<120?'':' // CORE'), left ? x0 : x0 + barW, top + 12);
+    ctx.fillText(playerName(w,i)+(w.mode==='tutorial'?(barW<120?'':' // CORE'):orbTag(o,barW)), left ? x0 : x0 + barW, top + 12);
     ctx.fillStyle = o.shattered ? (calm || Math.sin(clock * 13) > -0.3 ? '#ff6b88' : '#ffffff') : tierColor(o);
     ctx.textAlign = left ? 'right' : 'left'; ctx.font = fontPx(800, 12, MONO);
     ctx.fillText(String(Math.ceil(o.integrity)).padStart(3, '0') + '%', left ? x0 + barW : x0, top + 12);

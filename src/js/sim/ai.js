@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { clamp, rngNext } from '../math.js';
+import { TAU, clamp, rngNext } from '../math.js';
 import { navClear, navPath } from './nav.js';
 
 // ---- Bot AI (deterministic; uses world RNG) ---------------------------------
@@ -57,6 +57,172 @@ function aiSteer(w, o, ai, tx, ty, low) {
   return p[pick];
 }
 
+// ---- Tactics: per-round personality + track-aware moves --------------------------------
+// Racer: rides the outside track along the outer walls (wall skim = overspeed), then cuts in.
+// Grinder: hops on a rail, grinds up to rail speed, then peels off at the rival (or Rail-Kicks a chaser).
+// Runner: after losing a hit, escapes through a boost pad pointing away, then whips back in at speed.
+// Brawler: the classic straight-at-you fighter. Everyone still does a bit of everything.
+export const STYLE_NAMES = { brawler: 'BRAWLER', racer: 'RACER', grinder: 'GRINDER', runner: 'RUNNER' };
+function rollStyle(w, ai) {
+  const avail = ['brawler', 'racer'];
+  if (w.rails.some(r => r.len > 700)) avail.push('grinder');
+  if (w.boosts.length) avail.push('runner');
+  ai.style = avail[Math.min(avail.length - 1, Math.floor(rngNext(w) * avail.length))];
+  const lo = ai.style === 'brawler' ? 0.12 : 0.22;
+  ai.pref = { rim: lo, grind: lo, escape: lo };
+  if (ai.style === 'racer') ai.pref.rim = 0.9;
+  if (ai.style === 'grinder') ai.pref.grind = 0.9;
+  if (ai.style === 'runner') ai.pref.escape = 0.95;
+  ai.styleAt = ai.roundStart; ai.nextRoll = 0;
+}
+
+// Outside track: a lane hugging the outer walls (close enough to skim), pushed inward past rift mouths.
+function rimFrame(w, o) {
+  const A = w.arena, ins = o.r + 20, x0 = ins, x1 = A.w - ins, y0 = ins, y1 = A.h - ins, W = x1 - x0, H = y1 - y0;
+  return { ins, x0, x1, y0, y1, W, H, P: 2 * (W + H) };
+}
+function rimParam(F, x, y) {
+  const px = clamp(x, F.x0, F.x1), py = clamp(y, F.y0, F.y1);
+  const dt = py - F.y0, dr = F.x1 - px, db = F.y1 - py, dl = px - F.x0, m = Math.min(dt, dr, db, dl);
+  if (m === dt) return px - F.x0;
+  if (m === dr) return F.W + (py - F.y0);
+  if (m === db) return F.W + F.H + (F.x1 - px);
+  return 2 * F.W + F.H + (F.y1 - py);
+}
+function rimTangent(F, s) {
+  s = ((s % F.P) + F.P) % F.P;
+  return s < F.W ? [1, 0] : s < F.W + F.H ? [0, 1] : s < 2 * F.W + F.H ? [-1, 0] : [0, -1];
+}
+function rimPoint(w, F, s) {
+  s = ((s % F.P) + F.P) % F.P;
+  let x, y, side;
+  if (s < F.W) { x = F.x0 + s; y = F.y0; side = 'top'; }
+  else if (s < F.W + F.H) { x = F.x1; y = F.y0 + s - F.W; side = 'right'; }
+  else if (s < 2 * F.W + F.H) { x = F.x1 - (s - F.W - F.H); y = F.y1; side = 'bottom'; }
+  else { x = F.x0; y = F.y1 - (s - 2 * F.W - F.H); side = 'left'; }
+  for (const r of w.rifts) {
+    if (r.side !== side) continue;
+    const along = side === 'top' || side === 'bottom' ? x : y;
+    if (along > r.p0 - 140 && along < r.p1 + 140) { x += r.ix * 300; y += r.iy * 300; }
+  }
+  return { x, y };
+}
+
+// Rails: closest point, tangent (direction of increasing u) and the normal pointing at (x, y).
+function railInfo(rc, x, y) {
+  if (rc.type === 'arc') {
+    let a = Math.atan2(y - rc.y, x - rc.x);
+    while (a < rc.a0) a += TAU;
+    while (a >= rc.a0 + TAU) a -= TAU;
+    if (a > rc.a1) a = (a - rc.a1 < rc.a0 + TAU - a) ? rc.a1 : rc.a0;
+    const c = Math.cos(a), s = Math.sin(a), px = rc.x + c * rc.R, py = rc.y + s * rc.R;
+    const side = Math.hypot(x - rc.x, y - rc.y) >= rc.R ? 1 : -1;
+    return { u: (a - rc.a0) * rc.R, px, py, tx: -s, ty: c, nx: c * side, ny: s * side, side, dist: Math.hypot(x - px, y - py) };
+  }
+  const dx = (rc.bx - rc.ax) / rc.len, dy = (rc.by - rc.ay) / rc.len;
+  const u = clamp((x - rc.ax) * dx + (y - rc.ay) * dy, 0, rc.len), px = rc.ax + dx * u, py = rc.ay + dy * u;
+  const side = ((x - px) * -dy + (y - py) * dx) >= 0 ? 1 : -1;
+  return { u, px, py, tx: dx, ty: dy, nx: -dy * side, ny: dx * side, side, dist: Math.hypot(x - px, y - py) };
+}
+function railAt(rc, u, side) {
+  if (rc.type === 'arc') {
+    const a = rc.a0 + u / rc.R, c = Math.cos(a), s = Math.sin(a);
+    return { x: rc.x + c * rc.R, y: rc.y + s * rc.R, nx: c * side, ny: s * side };
+  }
+  const dx = (rc.bx - rc.ax) / rc.len, dy = (rc.by - rc.ay) / rc.len;
+  return { x: rc.ax + dx * u, y: rc.ay + dy * u, nx: -dy * side, ny: dx * side };
+}
+function pickRail(w, o, f) {
+  let best = -1, bc = 1500;
+  const spd = Math.hypot(o.vx, o.vy);
+  w.rails.forEach((rc, i) => {
+    if (rc.len < 700) return;
+    const I = railInfo(rc, o.x, o.y);
+    let dir = spd > 300 ? Math.sign(o.vx * I.tx + o.vy * I.ty) || 1 : (rc.len - I.u > I.u ? 1 : -1);
+    if ((dir > 0 ? rc.len - I.u : I.u) < 650) dir = -dir;
+    if ((dir > 0 ? rc.len - I.u : I.u) < 650) return;
+    const cost = I.dist + (Math.hypot(f.x - I.px, f.y - I.py) < 500 ? 800 : 0);
+    if (cost < bc) { bc = cost; best = i; o.ai.rdir = dir; o.ai.rside = I.side; }
+  });
+  return best;
+}
+// A pad that carries us away from the rival, that we reach first, and that doesn't fire us into a rift.
+function pickEscapePad(w, o, f) {
+  let best = -1, bc = 1e9;
+  w.boosts.forEach((b, i) => {
+    const ex = b.x - b.ux * b.len * 0.6, ey = b.y - b.uy * b.len * 0.6;
+    const toE = Math.hypot(ex - o.x, ey - o.y), fE = Math.hypot(ex - f.x, ey - f.y);
+    if (toE > 1900 || fE < toE * 0.85) return;
+    const fb = Math.hypot(b.x - f.x, b.y - f.y) || 1;
+    if (((b.x - f.x) * b.ux + (b.y - f.y) * b.uy) / fb < 0.2) return;
+    const qx = b.x + b.ux * 900, qy = b.y + b.uy * 900;
+    for (const r of w.rifts) if (Math.hypot(qx - r.mx, qy - r.my) < r.width / 2 + 420) return;
+    const cost = toE - 0.35 * fE;
+    if (cost < bc) { bc = cost; best = i; }
+  });
+  return best;
+}
+
+// Per-think tactic driver. Returns a target {x, y, direct} or null when the tactic is over.
+function tacticTarget(w, o, f, ai, mode, spd, top, d, dx, dy) {
+  const hx = spd > 1 ? o.vx / spd : 0, hy = spd > 1 ? o.vy / spd : 0, ahead = (hx * dx + hy * dy) / d;
+  if (mode === 'rim') {
+    // cut in once we're flying and the rival is in front of us, or they come close
+    if (d < 650 || (spd > top * 1.06 && d < 1800 && ahead > 0.5) || (ahead > 0.85 && d < 1000)) return null;
+    const F = rimFrame(w, o), s = rimParam(F, o.x, o.y);
+    // short lead keeps the orb tight to the wall (skim range) and rounds corners close
+    const near = Math.abs(o.x - clamp(o.x, F.x0, F.x1)) + Math.abs(o.y - clamp(o.y, F.y0, F.y1)) + Math.min(o.y - F.y0, F.x1 - o.x, F.y1 - o.y, o.x - F.x0);
+    if (near > 250) { const p = rimPoint(w, F, s + ai.rimDir * (450 + spd * 0.2)); return { x: p.x, y: p.y, direct: false }; }
+    // on the lane: aim far down this same wall (stick parallel = skim), turn only when the corner comes up
+    const sm = ((s % F.P) + F.P) % F.P, edgeEnd = sm < F.W ? F.W : sm < F.W + F.H ? F.W + F.H : sm < 2 * F.W + F.H ? 2 * F.W + F.H : F.P;
+    const rem = ai.rimDir > 0 ? edgeEnd - sm : sm - (edgeEnd - (edgeEnd === F.W || edgeEnd === 2 * F.W + F.H ? F.W : F.H));
+    const turnAt = 120 + spd * 0.12;
+    const p = rimPoint(w, F, s + ai.rimDir * (rem > turnAt ? Math.min(rem - 20, 700) : rem + 300));
+    return { x: p.x, y: p.y, direct: true };
+  }
+  if (mode === 'grind') {
+    const rc = w.rails[ai.rail];
+    if (!rc) return null;
+    const I = railInfo(rc, o.x, o.y);
+    // charged: peel off at the rival; chased: turn on them right by the rail (Rail-Kick)
+    if (o.grinding > 0 && spd > top * 1.1 && ahead > 0.3 && d < 1800) return null;
+    if (d < 650 && ahead < -0.3 && I.dist < o.r + 80) return null;
+    if (I.dist > 300) {
+      const u = clamp(I.u + ai.rdir * Math.max(450, I.dist * 1.2), 0, rc.len), p = railAt(rc, u, ai.rside);
+      return { x: p.x + p.nx * (o.r + 70), y: p.y + p.ny * (o.r + 70), direct: false };
+    }
+    if ((ai.rdir > 0 ? rc.len - I.u : I.u) < 120 + spd * 0.08) return null;   // end of the rail: launch
+    // ride it: stick along the rail tangent, leaning into the rail to hold the grind
+    const err = I.dist - o.r * 0.7, lean = o.grinding > 0 ? 0.35 : clamp(err / 180, -0.3, 0.8);
+    const sx = I.tx * ai.rdir - I.nx * lean, sy = I.ty * ai.rdir - I.ny * lean;
+    return { x: o.x + sx * 400, y: o.y + sy * 400, direct: true };
+  }
+  if (mode === 'escape') {
+    const b = w.boosts[ai.pad];
+    if (!b) return null;
+    if (o.onPad === ai.pad && ai.padAt < 0) ai.padAt = w.t;
+    if (ai.padAt >= 0) {
+      if (w.t - ai.padAt > 0.4) return null;                 // boosted clear: whip back in
+      return { x: o.x + b.ux * 1200, y: o.y + b.uy * 1200, direct: true };
+    }
+    const ex = b.x - b.ux * b.len * 0.6, ey = b.y - b.uy * b.len * 0.6;
+    if ((o.x - ex) * b.ux + (o.y - ey) * b.uy < -40) return { x: b.x + b.ux * b.len * 0.3, y: b.y + b.uy * b.len * 0.3, direct: false };
+    return { x: ex - b.ux * 260, y: ey - b.uy * 260, direct: false };   // loop round to the back of the pad
+  }
+  return null;
+}
+
+// Run the outside track in the direction we're already moving; from a standstill, toward the rival
+// (or away from them when escaping).
+function rimDirFor(w, o, f, away) {
+  const F = rimFrame(w, o), s = rimParam(F, o.x, o.y), t = rimTangent(F, s), spd = Math.hypot(o.vx, o.vy);
+  if (spd > 500) return (o.vx * t[0] + o.vy * t[1]) >= 0 ? 1 : -1;
+  const sf = rimParam(F, f.x, f.y);
+  let ds = ((sf - s) % F.P + F.P) % F.P;
+  const fwd = ds < F.P / 2 ? 1 : -1;
+  return away ? -fwd : fwd;
+}
+
 function aiThink(w, o, f, ai, P) {
   const A = w.arena, top = o.stats.topSpeed;
   const spd = Math.hypot(o.vx, o.vy);
@@ -66,18 +232,36 @@ function aiThink(w, o, f, ai, P) {
   let mode = ai.mode;
   // Commit to an intercept if repeated detours have kept the bot out of contact.
   const chase = w.t - Math.max(o.lastHitAt,ai.roundStart) > 5;
-  const held = !chase && w.t < ai.until && (mode === 'retreat' || mode === 'bank' || mode === 'dodge' || mode === 'loop');
+  const tactic = mode === 'rim' || mode === 'grind' || mode === 'escape';
+  let tt = null;
+  if (tactic && !chase && w.t < ai.until) { tt = tacticTarget(w, o, f, ai, mode, spd, top, d, dx, dy); if (!tt) { mode = 'engage'; ai.until = 0; } }
+  const held = !chase && w.t < ai.until && (mode === 'retreat' || mode === 'bank' || mode === 'dodge' || mode === 'loop' || (tactic && tt));
   if(chase) mode='engage';
   else if (!held) {
     const nr = aiNearestRoute(w, o);
+    const roll = w.t >= ai.nextRoll, r = roll ? rngNext(w) : 1, T = P.tactic;
     if (o.lastRole === 'loser' && w.t - o.lastHitAt < 0.5) {
-      // lost a hit: on maps with loops, run a lap to rebuild speed; otherwise back off
-      if (w.routes.length > 1 && nr.d < 900) { mode = 'loop'; ai.route = nr.i; ai.until = w.t + P.retreatTime + 0.6; }
+      // lost a hit: escape through a pad, run the outside track, lap a loop to rebuild speed, or back off
+      const pad = w.boosts.length && r < ai.pref.escape * T ? pickEscapePad(w, o, f) : -1;
+      if (pad >= 0) { mode = 'escape'; ai.pad = pad; ai.padAt = -1; ai.until = w.t + 2.6; }
+      else if (r < (ai.pref.escape + ai.pref.rim) * T) { mode = 'rim'; ai.until = w.t + 2.8; ai.rimDir = rimDirFor(w, o, f, true); }
+      else if (w.routes.length > 1 && nr.d < 900) { mode = 'loop'; ai.route = nr.i; ai.until = w.t + P.retreatTime + 0.6; }
       else { mode = 'retreat'; ai.until = w.t + P.retreatTime; }
+      ai.nextRoll = w.t + 0.4;
     }
     else if (spd < top * (mode === 'build' || mode === 'loop' ? eng : eng * 0.8) && (d < 2000 || nr.d < 500)) {
-      // build speed: ride the nearest loop (its rails and boost pads do the work)
-      mode = 'build'; ai.route = nr.i;
+      // build speed: grind a rail, skim the outside track, or ride the nearest loop
+      let rail = -1;
+      if (roll) ai.nextRoll = w.t + 1.2;
+      if (w.rails.length && r < ai.pref.grind * T) rail = pickRail(w, o, f);
+      if (rail >= 0) { mode = 'grind'; ai.rail = rail; ai.until = w.t + 3.6; }
+      else if (r < (ai.pref.grind + ai.pref.rim) * T && d > 500) { mode = 'rim'; ai.until = w.t + 3.4; ai.rimDir = rimDirFor(w, o, f, false); }
+      else { mode = 'build'; ai.route = nr.i; }
+    }
+    else if (roll && d > 1700 && r < ai.pref.rim * T * 0.5) {
+      // long way round: take the outside track toward them and arrive with skim speed
+      ai.nextRoll = w.t + 1.5;
+      mode = 'rim'; ai.until = w.t + 3; ai.rimDir = rimDirFor(w, o, f, false);
     }
     else if (!low && d > 900 && rngNext(w) < P.bankChance) {
       const b = aiBankTarget(w, o, f);
@@ -94,8 +278,11 @@ function aiThink(w, o, f, ai, P) {
       ai.side = sideA < sideB ? 1 : -1;
     }
   }
-  let tx, ty;
-  if (mode === 'engage') {
+  let tx, ty, direct = false;
+  if ((mode === 'rim' || mode === 'grind' || mode === 'escape') && !tt) tt = tacticTarget(w, o, f, ai, mode, spd, top, d, dx, dy);
+  if ((mode === 'rim' || mode === 'grind' || mode === 'escape') && !tt) { mode = 'engage'; ai.until = 0; }
+  if (tt) { tx = tt.x; ty = tt.y; direct = tt.direct; }
+  else if (mode === 'engage') {
     // When the opponent is grinding a rail, lead further ahead to intercept the rail exit instead of tailgating.
     const railLead = (f.grinding > 0 && d > 260) ? 1.15 : 0.9;
     const t = clamp(d / Math.max(spd, top * 0.6), 0, railLead);
@@ -116,7 +303,7 @@ function aiThink(w, o, f, ai, P) {
   }
   // Route variety: when chasing from range, detour through a boost pad that points roughly
   // where we're going (costs a little distance, arrives much faster).
-  if (!chase && mode === 'engage' && d > 800 && w.boosts.length) {
+  if (!chase && mode === 'engage' && d > 800 && w.boosts.length && !tt) {
     if (ai.via >= 0 && (o.onPad === ai.via || w.t > ai.viaUntil)) ai.via = -1;
     if (ai.via < 0) {
       let best = -1, bestCost = 520 * P.engageSpeed;
@@ -135,7 +322,7 @@ function aiThink(w, o, f, ai, P) {
     if (ai.via >= 0) { const b = w.boosts[ai.via]; tx = b.x - b.ux * b.len * 0.25; ty = b.y - b.uy * b.len * 0.25; }
   } else ai.via = -1;
   tx = clamp(tx, 60, A.w - 60); ty = clamp(ty, 60, A.h - 60);
-  if(mode==='engage'&&w.gates.length && o.portalLock<=0){
+  if(mode==='engage'&&!tt&&w.gates.length && o.portalLock<=0){
     let best=d-1100,target=null;
     for(const g of w.gates){
       const cost=Math.hypot(g.x-o.x,g.y-o.y)+Math.hypot(f.x-g.other.x,f.y-g.other.y);
@@ -143,7 +330,7 @@ function aiThink(w, o, f, ai, P) {
     }
     if(target){tx=target.x;ty=target.y;ai.via=-1}
   }
-  if (mode !== 'dodge') { const s = aiSteer(w, o, ai, tx, ty, low); tx = s.x; ty = s.y; }
+  if (mode !== 'dodge' && !direct) { const s = aiSteer(w, o, ai, tx, ty, low); tx = s.x; ty = s.y; }
   ai.tx = tx; ai.ty = ty;
   let ax = tx - o.x, ay = ty - o.y;
   const al = Math.hypot(ax, ay) || 1;
@@ -180,6 +367,7 @@ function aiAvoidRifts(w, o, ai) {
 export function aiInput(w, o, out, dt) {
   const ai = o.ai, f = w.orbs[1 - o.id];
   if (w.phase === 'countdown' || w.phase === 'menu' || !f.alive || !o.alive) { out.x = 0; out.y = 0; out.mag = 0; return; }
+  if (ai.styleAt !== ai.roundStart) rollStyle(w, ai);
   ai.timer -= dt;
   if (ai.timer <= 0) { const P = CONFIG.bot[ai.diff]; ai.timer = P.interval * (0.8 + 0.4 * rngNext(w)); aiThink(w, o, f, ai, P); }
   const keepX = ai.dx, keepY = ai.dy;

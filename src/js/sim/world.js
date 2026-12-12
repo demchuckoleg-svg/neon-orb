@@ -119,7 +119,8 @@ export function createWorld(mode, difficulty, mapId) {
 
 export function makeAI(w, diff) {
   return { diff: CONFIG.bot[diff] ? diff : 'easy', mode: 'build', timer: 0, until: 0, dx: -1, dy: 0, mag: 0, tx: 0, ty: 0, side: 1, spin: rngNext(w) < 0.5 ? -1 : 1,
-    path: [], pathI: 0, pathT: -99, pathGX: -1, pathGY: -1, route: -1, via: -1, viaUntil: 0, bx: 0, by: 0, rbHit: -1, rbGo: false, roundStart: 0 };
+    path: [], pathI: 0, pathT: -99, pathGX: -1, pathGY: -1, route: -1, via: -1, viaUntil: 0, bx: 0, by: 0, rbHit: -1, rbGo: false, roundStart: 0,
+    style: 'brawler', styleAt: null, pref: { rim: 0, grind: 0, escape: 0 }, nextRoll: 0, rimDir: 1, rail: -1, rdir: 1, rside: 1, pad: -1, padAt: -1 };
 }
 // Single-player modes: orb 0 is the human and orb 1 is a bot (or the tutorial dummy).
 // Every other mode (local 2P, Bot vs Bot) treats both orbs as equals for camera and effects.
