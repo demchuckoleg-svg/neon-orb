@@ -65,7 +65,8 @@ export function resolveOrbHit(w, A, B) {
   const mul = C.damageMul;
 
   // --- Graze / re-contact: soft impulse bounce, trivial damage ---
-  if (cooling || closing < C.grazeSpeed) {
+  const grazeLim = (A.armed || B.armed) ? C.grazeSpeed * C.reboundGrazeMul : C.grazeSpeed;   // a rush that connects is a real hit
+  if (cooling || closing < grazeLim) {
     const j = (1 + C.grazeRestitution) * closing / (1 / mA + 1 / mB);
     A.vx -= j / mA * nx; A.vy -= j / mA * ny; B.vx += j / mB * nx; B.vy += j / mB * ny;
     if (!cooling) {

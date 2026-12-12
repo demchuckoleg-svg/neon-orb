@@ -164,6 +164,14 @@ export const CONFIG = {
     // gets a little aim help. Hits landed off a Rebound Return chain for bonus damage.
     reboundWindow: 0.5, reboundCancelAt: 0.42, reboundKeep: 1.08, reboundMinSpeed: 1350,
     reboundAimDeg: 22, reboundChainBonus: 0.15, reboundChainMax: 4, reboundHitStop: 0.03,
+    // Rush (the comet follow-up): steering within reboundCone° of the rival during the window fires it.
+    // reboundTurnMin > 0 brings back the old rule that you must also reverse that many degrees.
+    reboundCone: 60, reboundTurnMin: 0,
+    reboundCatchUp: 600,        // the whip-back is at least this much faster than the rival is flying away
+    reboundMaxMul: 1.5,         // ...capped at this × top speed
+    reboundHoming: 5,           // rad/s of extra turn toward the rival while a rush is live (the comet curve)
+    reboundGrazeMul: 0.2,       // a rushing orb's contact counts as a real hit down to this × grazeSpeed
+    reboundMaxChain: 3,         // follow-ups per combo (3 = up to 4 hits in a row)
     clashLockoutMul: 1.0,
     shatterMinClosing: 900,     // clean-hit threshold for Core Shatter KO
     slamMinSpeed: 600           // normal impact speed into a wall/obstacle (while shattered + in lockout) that KOs

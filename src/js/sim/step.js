@@ -7,7 +7,7 @@ import { aiInput } from './ai.js';
 
 // ---- The portable entry point -----------------------------------------------
 // inputs: [{x,y,mag}, {x,y,mag}] unit-vector stick per orb (+ optional `override` flag to bypass AI).
-const _aiOut = [{ x: 0, y: 0, mag: 0 }, { x: 0, y: 0, mag: 0 }];
+const _aiOut = [{ x: 0, y: 0, mag: 0, noRush: false }, { x: 0, y: 0, mag: 0, noRush: false }];
 export function stepWorld(w, inputs, dtReal) {
   const M = CONFIG.match;
   w.tick++;

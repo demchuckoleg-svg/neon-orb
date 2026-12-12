@@ -188,6 +188,7 @@ export function aiInput(w, o, out, dt) {
   ai.dx = keepX; ai.dy = keepY;       // avoidance is re-applied every step, never accumulated
   // Rebound Return: decide once per hit whether to whip straight back at the opponent
   if (ai.rbHit !== o.lastHitAt) { ai.rbHit = o.lastHitAt; ai.rbGo = rngNext(w) < CONFIG.bot[ai.diff].reboundChance; }
+  out.noRush = !ai.rbGo || o.integrity <= 8;     // a bot that decided not to rush must not trigger it by accident
   if (ai.rbGo && o.rebound > 0 && !o.armed && o.integrity > 8) {
     const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy) || 1;
     out.x = dx / d; out.y = dy / d; out.mag = 1;

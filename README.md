@@ -14,7 +14,7 @@
 - **vs Bot:** Rookie or Veteran AI opponent.
 - **Local 2P:** Shared screen. Each player drags on their own half, or uses WASD / arrows or a gamepad.
 - **Bot vs Bot:** Watch two AIs fight. Pick a matchup (Rookie ×2, Mixed, Veteran ×2) and any arena. The `1×` button cycles playback speed (1× / 2× / ½×).
-- **Tutorial:** Five drills on the Classic arena: Build speed → Air-Kick Snap → Dominant hit → Rebound Return → Finish it. A coach panel gives instructions, live feedback and progress, and any drill can be skipped.
+- **Tutorial:** Five drills on the Classic arena: Build speed → Air-Kick Snap → Dominant hit → Rush combo → Finish it. A coach panel gives instructions, live feedback and progress, and any drill can be skipped.
 
 ## Arenas
 | Arena | Size | Character |
@@ -29,6 +29,9 @@
 | Crossfire | Medium | Warp gates link opposite corners, a cross of barriers splits the floor |
 
 Arena layouts live in `src/js/config.js` (see `sumoMap()` and friends for the simplest examples).
+
+## Rush combos
+Right after any hit, keep steering at your rival: your orb whips back in at catch-up speed and curves after them like a comet, up to four hits in a row (a gold **2 HIT / 3 HIT / 4 HIT!** counter pops up). Each chained hit does extra damage. Bots rush too, Veterans far more often. Cone, homing, catch-up speed, max follow-ups, chain bonus and window are all in `tuning.json`; set `combat.reboundTurnMin` to about 115 to bring back the old flick-only rule.
 
 ## Game-wide settings (`tuning.json`)
 `tuning.json` in the repo root sets the numbers everyone plays with: speed, damage, knockback, clash balance, rounds to win, camera. It's baked into each build, so to change the game for everyone:

@@ -18,5 +18,11 @@
   "combat.grazeSpeed": 650,
   "cam.spanRest": 1500,
   "cam.spanTop": 2150,
+  "combat.reboundCone": 60,
+  "combat.reboundHoming": 5,
+  "combat.reboundCatchUp": 600,
+  "combat.reboundMaxChain": 3,
+  "combat.reboundChainBonus": 0.15,
+  "combat.reboundWindow": 0.5,
   "match.winScore": 3
 }

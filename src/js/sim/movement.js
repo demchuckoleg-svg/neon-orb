@@ -92,9 +92,9 @@ export function steerOrb(w, o, inp, dt) {
     }
   }
 
-  // Rebound Return: flick back toward the opponent right after a hit to whip into a follow-up.
-  const rbActive = (inp.mag > 0.5 || o.snapBuf > 0);
-  if (o.rebound > 0 && !o.armed && rbActive && prog >= C.reboundCancelAt && o.reboundFoe >= 0) {
+  // Rush (Rebound Return): steer at the opponent right after a hit to whip back in for a follow-up.
+  const rbActive = (inp.mag > 0.5 || o.snapBuf > 0) && !inp.noRush;
+  if (o.rebound > 0 && !o.armed && rbActive && prog >= C.reboundCancelAt && o.reboundFoe >= 0 && o.chain < C.reboundMaxChain) {
     const f = w.orbs[o.reboundFoe];
     if (f.alive && spd0 > 200) {
       const rx = o.snapBuf > 0 ? o.snapBufX : inp.x, ry = o.snapBuf > 0 ? o.snapBufY : inp.y;
@@ -102,12 +102,14 @@ export function steerOrb(w, o, inp, dt) {
       const cdx = o.vx / spd0, cdy = o.vy / spd0;
       const turn = Math.acos(clamp(cdx * rx + cdy * ry, -1, 1));
       const toFoe = Math.acos(clamp((rx * fx + ry * fy) / fd, -1, 1));
-      if (turn > M.snapMinAngle * 0.85 && toFoe < 75 * DEG) {
+      if (turn >= C.reboundTurnMin * DEG && toFoe < C.reboundCone * DEG) {
         // aim help: pull the flick up to reboundAimDeg toward the opponent's predicted spot
         const lead = clamp(fd / 2600, 0, 0.18), px = f.x + f.vx * lead - o.x, py = f.y + f.vy * lead - o.y;
         const aIn = Math.atan2(ry, rx), aF = Math.atan2(py, px);
         const a = aIn + clamp(wrapPi(aF - aIn), -C.reboundAimDeg * DEG, C.reboundAimDeg * DEG);
-        const kept = Math.min(Math.max(spd0 * C.reboundKeep, C.reboundMinSpeed), o.stats.topSpeed * 1.35);
+        // always out-run the rival: at least catchUp faster than they are flying away from us
+        const away = (f.vx * fx + f.vy * fy) / fd;
+        const kept = Math.min(Math.max(spd0 * C.reboundKeep, C.reboundMinSpeed, away + C.reboundCatchUp), o.stats.topSpeed * C.reboundMaxMul);
         o.vx = Math.cos(a) * kept; o.vy = Math.sin(a) * kept;
         o.lockoutTimer = 0; o.lockoutDur = 0; o.armed = true; o.rebound = 0; o.snapBuf = 0;
         o.snapCooldown = Math.max(o.snapCooldown, 0.12);
@@ -119,6 +121,17 @@ export function steerOrb(w, o, inp, dt) {
   }
   // armed state expires if the follow-up whiffs
   if (o.armed && o.rebound <= 0 && w.t - o.lastHitAt > C.reboundWindow + 0.45) { o.armed = false; o.chain = 0; }
+  // Comet curve: while a rush is live and you steer roughly at the rival, bend toward where they're going,
+  // so an overshoot swings back around for another strike.
+  if (o.armed && C.reboundHoming > 0 && o.reboundFoe >= 0 && inp.mag > 0.3) {
+    const f = w.orbs[o.reboundFoe], sp = Math.hypot(o.vx, o.vy);
+    const fx = f.x - o.x, fy = f.y - o.y, fd = Math.hypot(fx, fy) || 1;
+    if (f.alive && sp > 200 && (inp.x * fx + inp.y * fy) / fd > 0) {
+      const lead = clamp(fd / sp, 0, 0.3), tx = f.x + f.vx * lead - o.x, ty = f.y + f.vy * lead - o.y;
+      const cur = Math.atan2(o.vy, o.vx), a = cur + clamp(wrapPi(Math.atan2(ty, tx) - cur), -C.reboundHoming * dt, C.reboundHoming * dt);
+      o.vx = Math.cos(a) * sp; o.vy = Math.sin(a) * sp;
+    }
+  }
 
   const spd = Math.hypot(o.vx, o.vy);
   // Check buffered or live Air-Kick Snap / Rail-Kick reversal
@@ -182,7 +195,7 @@ export function steerOrb(w, o, inp, dt) {
         newSpd = Math.min(targetSpd, newSpd + S.accel * control * dt * (1 + .55 * o.skim));
         if (o.skim > 0) o.skimExtra += Math.max(0, newSpd - Math.max(spd, S.topSpeed));
       } else {
-        const brakeMul = o.railGrace > 0 ? 0.25 : 1;
+        const brakeMul = o.armed ? 0 : o.railGrace > 0 ? 0.25 : 1;   // a live rush keeps its speed until it lands
         newSpd = Math.max(targetSpd, newSpd - S.accel * M.overspeedBrake * brakeMul * dt);
       }
       // Gentle carve loss at shallow angles; stronger spin bleed when circling tightly (>45°) at speed

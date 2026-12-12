@@ -19,8 +19,8 @@ export const TUT_STEPS = [
     text: 'At speed, <b>flick hard the opposite way</b>: swipe back, whip the cursor behind your orb, or tap the opposite key. You reverse on the spot and keep most of your speed. <b>Snap 3 times.</b>' },
   { title: 'Dominant hit', goal: 3,
     text: 'The orb carrying <b>more momentum into the hit</b> wins it. The loser takes heavy damage and gets launched. A white tether warns of an even clash. <b>Ram the dummy at speed 3 times.</b>' },
-  { title: 'Rebound Return', goal: 2,
-    text: 'The dummy now charges you. Meet it head-on, and <b>as soon as you bounce apart, flick straight back at it</b>. The ring around your orb turns gold when the whip is ready. <b>Land 2 chained follow-up hits.</b>' },
+  { title: 'Rush combo', goal: 2,
+    text: 'The dummy now charges you. Right after any hit, <b>keep steering at it</b>: your orb whips back in like a comet and curves after it. The ring around your orb turns gold when the rush is ready. <b>Land 2 chained follow-up hits.</b>' },
   { title: 'Finish it', goal: 1,
     text: 'A sparring bot with a cracked core. Drain it to <b>0%</b> so it <b>shatters</b>, then land one more <b>clean hit</b> or slam it into a wall. A <b>purple rift</b> works too.' }
 ];
@@ -107,8 +107,8 @@ export const Tut = {
         // the hit's chain for the player: dominantHit reports the winner's, clash reports both
         const chain = t === 'dominantHit' ? (e.a === 0 ? e.chain : 0) : t === 'clash' ? (e.a === 0 ? e.chainA : e.chainB) : 0;
         if (chain >= 1) this.bump('Chained hit!');
-        else if (t === 'reboundSnap' && e.a === 0) this.say('Rebound! Now connect.', 'good', 1.2);
-        else if (hit) this.say('Now flick back at it!', 'warn', 1.2);
+        else if (t === 'reboundSnap' && e.a === 0) this.say('Rush! Stay on it.', 'good', 1.2);
+        else if (hit) this.say('Keep steering at it!', 'warn', 1.2);
       } else if (S === 4 && t === 'shatterEnter' && e.a === 1) this.say('Core shattered! One clean hit finishes it.', 'good', 5);
     }
   },
