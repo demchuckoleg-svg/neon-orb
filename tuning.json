@@ -1,7 +1,8 @@
 {
   "_readme": "Game-wide settings for everyone who plays the hosted game. Change a number, commit to main, and the site updates in about a minute. Open the game with ?tune at the end of the link to try values live with sliders, then press 'Copy as tuning.json' and paste the result here. Any setting in src/js/config.js can be added as \"section.name\": value.",
-  "stats.topSpeed": 3000,
+  "stats.topSpeed": 2400,
   "stats.accel": 1700,
+  "stats.overAccel": 400,
   "stats.handling": 36,
   "stats.snapKeep": 0.8,
   "stats.snapCooldown": 0.4,
@@ -19,12 +20,17 @@
   "combat.domBrake": 0.55,
   "combat.grazeSpeed": 650,
   "cam.spanRest": 1500,
-  "cam.spanTop": 3200,
+  "cam.spanTop": 2850,
   "combat.reboundCone": 60,
   "combat.reboundHoming": 5,
   "combat.reboundCatchUp": 600,
   "combat.reboundMaxChain": 3,
   "combat.reboundChainBonus": 0.15,
   "combat.reboundWindow": 0.5,
+  "combat.reboundMaxMul": 1.9,
+  "track.boostCap": 1.75,
+  "track.railCap": 1.5,
+  "track.railKickCap": 1.7,
+  "track.bumperCap": 1.9,
   "match.winScore": 3
 }

@@ -30,6 +30,9 @@
 
 Arena layouts live in `src/js/config.js` (see `sumoMap()` and friends for the simplest examples).
 
+## Speed
+You reach cruising speed (`stats.topSpeed`) fast. Past it there is no cap: with the stick held all the way out you keep every bit of speed from boosts, rails, bumpers and launches, and flying straight keeps building it at `stats.overAccel` per second. The faster you go, the wider you turn. Set `stats.overAccel` to 0 to bring back the hard cap.
+
 ## Rush combos
 Right after any hit, keep steering at your rival: your orb whips back in at catch-up speed and curves after them like a comet, up to four hits in a row (a gold **2 HIT / 3 HIT / 4 HIT!** counter pops up). Each rush leaves a glowing comet streak that hangs in the air, every strike bursts into a star of light, shards and sparks, and the arena dims while the flurry runs. Each chained hit does extra damage. Bots rush too, Veterans far more often. Cone, homing, catch-up speed, max follow-ups, chain bonus and window are all in `tuning.json`; set `combat.reboundTurnMin` to about 115 to bring back the old flick-only rule.
 

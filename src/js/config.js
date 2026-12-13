@@ -115,6 +115,7 @@ export const CONFIG = {
     railCap: 1.22,           // × top speed cap while grinding
     railGrace: 0.50,         // s of reduced overspeed brake after peeling off a rail
     railKickKeep: 1.12,      // × speed kept on a Rail-Kick 180° reversal (counter-attack vs chasers)
+    railKickCap: 1.35,       // × top speed a Rail-Kick can push you to (never below your current speed)
     railKickReach: 75,       // distance from a rail surface that qualifies for a Rail-Kick
     railKickHitStop: 0.024,
     bumperHitStop: 0.018,
@@ -125,7 +126,8 @@ export const CONFIG = {
   },
 
   // Per-orb stats (copied into every orb so classes can override later)
-  stats: { r: 28, mass: 1, topSpeed: 1800, accel: 950, handling: 19.5, snapKeep: 0.80, snapCooldown: 0.40 },
+  stats: { r: 28, mass: 1, topSpeed: 1800, accel: 950, handling: 19.5, snapKeep: 0.80, snapCooldown: 0.40,
+    overAccel: 0 },   // u/s² gained past topSpeed while holding the stick fully forward (0 = topSpeed is a hard cap)
 
   move: {
     snapMinAngle: 2.35,       // rad (~135 deg) between velocity and stick to trigger Air-Kick
@@ -133,7 +135,8 @@ export const CONFIG = {
     snapBuffer: 0.095,        // s input buffer so early reverse flicks fire on the first legal frame
     handlingSpeedCurve: 1.8,  // scales turn rate down with speed^2 so high-speed jousts commit cleanly
     glideDrag: 1.8, lockoutDrag: 0.25, carveLoss: 0.06, spinBleed: 0.45, overspeedBrake: 0.45,
-    standStartSpeed: 45, inputDeadzone: 0.05
+    standStartSpeed: 45, inputDeadzone: 0.05,
+    overdriveMag: 0.85, overdriveCone: 0.35,   // overdrive: stick this far out, within this many rad of your heading
   },
 
   statics: { wall: 0.92, pillar: 0.94, monolith: 0.96, fxMinSpeed: 240 },
@@ -181,6 +184,7 @@ export const CONFIG = {
 
   cam: {
     spanRest: 1500, spanTop: 2150,   // world units the SHORTER screen side spans
+    spanOverMax: 1.8,                // past top speed the view keeps widening, up to this × the rest→top change
     spanMax2P: 3400, fitMargin: 260,
     lookAhead: 0.14, followRate: 7.5, zoomRate: 4.5, minOrbPx: 11, edgeMargin: 220,
     duelFar: 2600, duelNear: 1500,    // bot mode: start / finish pulling the opponent into frame

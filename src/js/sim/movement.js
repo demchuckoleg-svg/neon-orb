@@ -109,7 +109,7 @@ export function steerOrb(w, o, inp, dt) {
         const a = aIn + clamp(wrapPi(aF - aIn), -C.reboundAimDeg * DEG, C.reboundAimDeg * DEG);
         // always out-run the rival: at least catchUp faster than they are flying away from us
         const away = (f.vx * fx + f.vy * fy) / fd;
-        const kept = Math.min(Math.max(spd0 * C.reboundKeep, C.reboundMinSpeed, away + C.reboundCatchUp), o.stats.topSpeed * C.reboundMaxMul);
+        const kept = Math.min(Math.max(spd0 * C.reboundKeep, C.reboundMinSpeed, away + C.reboundCatchUp), Math.max(o.stats.topSpeed * C.reboundMaxMul, spd0));
         o.vx = Math.cos(a) * kept; o.vy = Math.sin(a) * kept;
         o.lockoutTimer = 0; o.lockoutDur = 0; o.armed = true; o.rebound = 0; o.snapBuf = 0;
         o.snapCooldown = Math.max(o.snapCooldown, 0.12);
@@ -143,7 +143,7 @@ export function steerOrb(w, o, inp, dt) {
       if (angleDiff > M.snapMinAngle) {
         const isRailKick = nearRail(w, o);
         const kept = isRailKick
-          ? Math.min(Math.max(spd * T.railKickKeep, M.snapMinKeepSpeed), S.topSpeed * 1.35)
+          ? Math.min(Math.max(spd * T.railKickKeep, M.snapMinKeepSpeed), Math.max(S.topSpeed * T.railKickCap, spd))
           : Math.max(spd * S.snapKeep, M.snapMinKeepSpeed);
         o.vx = sx * kept; o.vy = sy * kept;
         o.snapCooldown = S.snapCooldown;
@@ -194,6 +194,10 @@ export function steerOrb(w, o, inp, dt) {
       if (newSpd < targetSpd) {
         newSpd = Math.min(targetSpd, newSpd + S.accel * control * dt * (1 + .55 * o.skim));
         if (o.skim > 0) o.skimExtra += Math.max(0, newSpd - Math.max(spd, S.topSpeed));
+      } else if (S.overAccel > 0 && inp.mag >= M.overdriveMag) {
+        // Overdrive: no speed cap. Stick held fully out keeps every bit of speed, and going straight
+        // keeps building it (more slowly). Turning still bleeds it through carve loss and spin bleed below.
+        if (angleDiff < M.overdriveCone) newSpd += S.overAccel * control * dt;
       } else {
         const brakeMul = o.armed ? 0 : o.railGrace > 0 ? 0.25 : 1;   // a live rush keeps its speed until it lands
         newSpd = Math.max(targetSpd, newSpd - S.accel * M.overspeedBrake * brakeMul * dt);

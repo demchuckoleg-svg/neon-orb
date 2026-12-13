@@ -25,11 +25,11 @@ export const Cam = {
       fx = (RP[0].x + RP[1].x) / 2; fy = (RP[0].y + RP[1].y) / 2;
       vx = (A.vx + B.vx) / 2; vy = (A.vy + B.vy) / 2;
       const r = Math.max(Math.hypot(A.vx, A.vy) / topOf(A), Math.hypot(B.vx, B.vy) / topOf(B));
-      span = lerp(C.spanRest, C.spanTop, clamp(r, 0, 1.3));
+      span = lerp(C.spanRest, C.spanTop, clamp(r, 0, C.spanOverMax));
     } else {
       const f = (A.alive || !B.alive) ? A : B, id = f.id;
       fx = RP[id].x; fy = RP[id].y; vx = f.vx; vy = f.vy;
-      span = lerp(C.spanRest, C.spanTop, clamp(Math.hypot(vx, vy) / topOf(f), 0, 1.3));
+      span = lerp(C.spanRest, C.spanTop, clamp(Math.hypot(vx, vy) / topOf(f), 0, C.spanOverMax));
     }
     span *= 1 + 0.2 * CamFx.boost;                                   // boost: pull back to sell the speed
     let tx = fx + vx * C.lookAhead, ty = fy + vy * C.lookAhead;

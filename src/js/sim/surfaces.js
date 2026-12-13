@@ -41,7 +41,7 @@ function resolveStatic(w, o, col, nx, ny) {
   o.vx -= 2 * vn * nx; o.vy -= 2 * vn * ny;
   const post = Math.hypot(o.vx, o.vy) || 1;
   let out;
-  if (col.kind === 'bumper') out = Math.min(Math.max(pre * T.bumperKick, T.bumperMin), o.stats.topSpeed * T.bumperCap);
+  if (col.kind === 'bumper') out = Math.max(Math.min(Math.max(pre * T.bumperKick, T.bumperMin), o.stats.topSpeed * T.bumperCap), pre);
   else out = pre * (col.kind === 'mono' ? S.monolith : col.kind === 'pillar' ? S.pillar : col.kind === 'rail' ? T.railKeep : S.wall);
   o.vx = o.vx / post * out; o.vy = o.vy / post * out;
   if (col.ref) col.ref.flash = 1;

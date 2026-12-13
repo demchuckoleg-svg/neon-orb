@@ -8,8 +8,9 @@ import { $ } from './menu.js';
 // `p` is a CONFIG path; "stats.*" values are also written to both orbs in the current match.
 const TUNING = [
   { g: 'Movement' },
-  { p: 'stats.topSpeed', label: 'Top Speed', min: 900, max: 5000, step: 25 },
+  { p: 'stats.topSpeed', label: 'Top Speed (fast accel up to)', min: 900, max: 5000, step: 25 },
   { p: 'stats.accel', label: 'Acceleration', min: 400, max: 6000, step: 25 },
+  { p: 'stats.overAccel', label: 'Overdrive Accel (past top, 0 = capped)', min: 0, max: 2000, step: 25 },
   { p: 'stats.handling', label: 'Handling (turn rate)', min: 6, max: 60, step: 0.5, fmt: v => v.toFixed(1) },
   { g: 'Snap' },
   { p: 'stats.snapKeep', label: 'Snap Speed Keep', min: 0.5, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' },

@@ -11,10 +11,10 @@ function kbResistance(integrity) {
   return C.resMid * (integrity / C.integrityLow);   // near zero at 0%
 }
 function setNormal(o, ax, ay, comp, tangentKeep) {
-  const vn = o.vx * ax + o.vy * ay;
+  const vn = o.vx * ax + o.vy * ay, pre = Math.hypot(o.vx, o.vy);
   const tx = (o.vx - vn * ax) * tangentKeep, ty = (o.vy - vn * ay) * tangentKeep;
   o.vx = tx + ax * comp; o.vy = ty + ay * comp;
-  const sp = Math.hypot(o.vx, o.vy), cap = CONFIG.combat.kbMaxSpeed;
+  const sp = Math.hypot(o.vx, o.vy), cap = Math.max(CONFIG.combat.kbMaxSpeed, pre);   // the launch cap never slows you
   if (sp > cap) { o.vx *= cap / sp; o.vy *= cap / sp; }
 }
 function startLockout(w, o, dur) {
