@@ -49,10 +49,28 @@ const TUNING = [
 ];
 function getPath(obj, path) { return path.split('.').reduce((o, k) => o[k], obj); }
 function setPath(obj, path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = v; }
-export const tuneMode = /[?&#]tune\b/.test(location.search + location.hash);
+// Tune button: shown with ?tune in the link, or switched on in Settings (remembered on this device,
+// so it works in the home-screen app too, which has no address bar).
+const urlTune = /[?&#]tune\b/.test(location.search + location.hash);
+let storedTune = false;
+try { storedTune = window.localStorage.getItem('neonOrb.tune') === '1'; } catch (_) {}
+export function tuneOn() { return urlTune || storedTune; }
+function syncTuneUi() {
+  $('btn-tuning').hidden = !tuneOn();
+  if (!tuneOn()) $('tuning-panel').classList.remove('open');
+  const b = $('btn-tune-toggle');
+  b.textContent = `Tune sliders: ${tuneOn() ? 'On' : 'Off'}`;
+  b.classList.toggle('active', tuneOn());
+}
+function setTuneOn(v) {
+  storedTune = v;
+  try { window.localStorage.setItem('neonOrb.tune', v ? '1' : '0'); } catch (_) {}
+  syncTuneUi();
+}
 
 export function buildTuning() {
-  $('btn-tuning').hidden = !tuneMode;
+  $('btn-tune-toggle').onclick = () => setTuneOn(!storedTune);
+  syncTuneUi();
   const panel = $('tuning-panel');
   panel.innerHTML = '';
   for (const t of TUNING) {

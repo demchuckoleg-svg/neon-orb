@@ -124,6 +124,7 @@ footer{display:flex;gap:12px;align-items:center;grid-column:1/-1;border-top:1px 
 #sheet #close{font-size:22px;width:36px;min-height:36px}
 #btn-reduce{margin-top:18px;width:100%}
 #btn-sound{margin-top:10px;width:100%}
+#btn-tune-toggle{margin-top:10px;width:100%}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(min-width:781px) and (max-width:980px){
  #menu .card{grid-template-columns:40% 1fr;padding:22px 18px 0;column-gap:18px}
