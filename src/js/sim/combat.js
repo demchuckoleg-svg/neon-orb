@@ -146,7 +146,8 @@ export function resolveOrbHit(w, A, B) {
   const lnOld = los.vx * m.x + los.vy * m.y;
   const dnOld = dom.vx * m.x + dom.vy * m.y;
   let dnNew = dnOld * (1 - C.domBrake);
-  const lnNew = Math.max(closing * kf * C.kbMul, lnOld, dnNew + C.sepSpeed, C.minPopSpeed);
+  // launch = health factor × (base + closing speed × multiplier): even a point-blank hit throws them clear
+  const lnNew = Math.max(kf * (C.kbBase + closing * C.kbMul), lnOld, dnNew + C.sepSpeed, C.minPopSpeed);
   dnNew = Math.min(dnNew, lnNew - C.sepSpeed);
   setNormal(los, m.x, m.y, lnNew, C.tangentKeep);
   setNormal(dom, m.x, m.y, dnNew, 1);

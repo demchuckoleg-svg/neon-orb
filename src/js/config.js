@@ -158,6 +158,7 @@ export const CONFIG = {
     domChip: [2, 4], loserDmg: [12, 22], clashDmg: [7, 13],
     damageMul: 1,
     kbMin: 0.12, kbMax: 1.05, kbMul: 1, kbMaxSpeed: 4200,
+    kbBase: 0,                  // flat launch added to every clean hit before the health factor (separates point-blank hits)
     resHigh: 0.85, resMid: 0.10,      // knockback resistance at >=70% and at 30% integrity
     integrityHigh: 70, integrityLow: 30,
     domBrake: 0.55, sepSpeed: 540, minPopSpeed: 760, tangentKeep: 0.92,

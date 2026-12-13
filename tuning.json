@@ -12,11 +12,24 @@
   "combat.lockout": 0.18,
   "combat.diMaxDeg": 14,
   "combat.diRate": 7,
-  "combat.damageMul": 1,
+  "combat.damageMul": 0.75,
+  "combat.loserDmg": [
+    5,
+    24
+  ],
+  "combat.clashDmg": [
+    3,
+    14
+  ],
+  "combat.domChip": [
+    1,
+    4
+  ],
   "combat.clashRatio": 1.35,
   "combat.clashSkew": 2,
   "combat.clashSpeedKeep": 0.15,
-  "combat.kbMul": 3,
+  "combat.kbMul": 1.4,
+  "combat.kbBase": 4800,
   "combat.kbMin": 0.3,
   "combat.kbMaxSpeed": 8000,
   "combat.domBrake": 0.55,
