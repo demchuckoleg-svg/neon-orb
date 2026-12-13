@@ -181,7 +181,7 @@ export function updateHelp(){
     '<p><b>First to three.</b> Force your rival through a purple rift, or drain their core and finish with a hard hit or wall slam.</p>'+
     '<p><b>One stick.</b> Drag anywhere to steer. Hold your direction to accelerate. Flick back to reverse at speed.</p>'+
     '<p><b>No speed cap.</b> You reach cruising speed fast. Keep the stick all the way out and fly straight to keep building speed past it. The faster you go, the wider you turn.</p>'+
-    '<p><b>Rush combos.</b> Right after any hit, keep steering at your rival: your orb whips back in at speed and curves after them, up to four hits in a row. The ring around your orb turns gold when the rush is ready. Chained hits do extra damage.</p>'+
+    '<p><b>Rush combos.</b> Right after any hit, keep steering at your rival: your orb whips back in at speed and curves after them, up to three hits in a row. The ring around your orb turns gold when the rush is ready. Chained hits do extra damage.</p>'+
     '<p><b>Rail-Kick.</b> Ride a green rail to build speed. Flick 180° while on or next to a rail to kick off it the other way at boosted speed. Good for turning on a chaser. The thin arc around your orb fills while your next kick recharges.</p>'+
     '<p><b>Wall skim.</b> Steer parallel to a wall, rail or pink barrier with a gap of less than 1¼ orb widths. A light strip marks the boost. Closer runs give up to 18% extra top speed. Touching the surface cuts it.</p>'+
     '<p><b>Nexus.</b> Lettered gates connect opposite sides. Blue wells curve your approach. Break coral prisms above 70% of top speed. They return after six seconds.</p>'+

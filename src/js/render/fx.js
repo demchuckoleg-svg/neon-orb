@@ -31,9 +31,9 @@ function chainFx(F, x, y, chain, who) {
   Flares.add(x, y, 70 + 18 * n, K.chain, 0.45);
   PostFx.glitch(0.35 + 0.15 * Math.min(n, 4));
   F.addTrauma(0.1 * Math.min(n, 4)); F.punch = Math.max(F.punch, 0.02 + 0.01 * n);
-  // combo counter: "2 HIT", "3 HIT", "4 HIT!" in gold, growing with the chain
-  const z = RT.z || 0.4, hits = chain + 1;
-  F.spawnText(x, y - 110 / z, hits >= 4 ? `${hits} HIT!` : `${hits} HIT`, K.chain, 26 + 7 * Math.min(chain, 4), { stroke: '#2a1600', glow: K.chain, life: 0.9 });
+  // combo counter: "2 HIT", "3 HIT", ... in gold, growing with the chain; "!" on the combo's last possible hit
+  const z = RT.z || 0.4, hits = chain + 1, last = chain >= CONFIG.combat.reboundMaxChain;
+  F.spawnText(x, y - 110 / z, last ? `${hits} HIT!` : `${hits} HIT`, K.chain, 26 + 7 * Math.min(chain, 4), { stroke: '#2a1600', glow: K.chain, life: 0.9 });
 }
 
 export const Fx = {
