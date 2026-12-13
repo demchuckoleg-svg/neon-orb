@@ -26,6 +26,7 @@ const TUNING = [
   { p: 'combat.damageMul', label: 'Damage ×', min: 0.25, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' },
   { p: 'combat.clashRatio', label: 'Clash Ratio (equal window)', min: 1, max: 3, step: 0.05, fmt: v => v.toFixed(2) },
   { p: 'combat.clashSkew', label: 'Clash Speed Bias (0 = even)', min: 0, max: 4, step: 0.25, fmt: v => v.toFixed(2) },
+  { p: 'combat.clashSpeedKeep', label: 'Speed Kept After Clash (0 = full bounce)', min: 0, max: 1, step: 0.05, fmt: v => v ? Math.round(v * 100) + '%' : 'off' },
   { p: 'combat.kbMul', label: 'Knockback ×', min: 0.25, max: 6, step: 0.05, fmt: v => v.toFixed(2) + '×' },
   { p: 'combat.kbMin', label: 'Knockback at Full Health', min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
   { p: 'combat.kbMaxSpeed', label: 'Max Launch Speed', min: 2000, max: 10000, step: 250 },

@@ -162,6 +162,7 @@ export const CONFIG = {
     integrityHigh: 70, integrityLow: 30,
     domBrake: 0.55, sepSpeed: 540, minPopSpeed: 760, tangentKeep: 0.92,
     clashShare: 0.5, clashBase: 0.35,
+    clashSpeedKeep: 0,          // >0: after a clash each orb keeps only this share of the speed it came in with
     hitStopClash: 0.085, hitStopDom: 0.05, hitStopKO: 0.20,
     // Rebound Return: after any orb-orb hit, a flick back toward the opponent within the window
     // cancels lockout (from reboundCancelAt of it), ignores snap cooldown, keeps the bounce speed and

@@ -124,6 +124,9 @@ export function resolveOrbHit(w, A, B) {
     // ...and the slower orb is thrown back harder than the faster one
     setNormal(A, -nx, -ny, Math.max(closing * C.clashShare * (C.clashBase + kfA) * C.kbMul * Math.pow(wA, sk / 2), popFloor), C.tangentKeep);
     setNormal(B, nx, ny, Math.max(closing * C.clashShare * (C.clashBase + kfB) * C.kbMul * Math.pow(wB, sk / 2), popFloor), C.tangentKeep);
+    if (C.clashSpeedKeep > 0) {        // dead-stop clash: both recoil at a fraction of their incoming speed
+      for (const [o, s0] of [[A, sA], [B, sB]]) { const s = Math.hypot(o.vx, o.vy) || 1, k = s0 * C.clashSpeedKeep / s; o.vx *= k; o.vy *= k; }
+    }
     A.lastRole = B.lastRole = 'clash';
     pushEvent(w, { type: 'clash', x: hx, y: hy, nx, ny, intensity, speed: closing, a: A.id, b: B.id, dmgA, dmgB, ratio, chainA: A.chain, chainB: B.chain });
     startHitStop(w, C.hitStopClash);
