@@ -127,7 +127,8 @@ export const CONFIG = {
 
   // Per-orb stats (copied into every orb so classes can override later)
   stats: { r: 28, mass: 1, topSpeed: 1800, accel: 950, handling: 19.5, snapKeep: 0.80, snapCooldown: 0.40,
-    overAccel: 0 },   // u/s² gained past topSpeed while holding the stick fully forward (0 = topSpeed is a hard cap)
+    overAccel: 0,     // u/s² gained past topSpeed while holding the stick fully forward (0 = topSpeed is a hard cap)
+    overHalf: 0 },    // ...and that gain halves for every overHalf of speed past topSpeed (0 = no falloff)
 
   move: {
     snapMinAngle: 2.35,       // rad (~135 deg) between velocity and stick to trigger Air-Kick

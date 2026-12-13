@@ -197,7 +197,9 @@ export function steerOrb(w, o, inp, dt) {
       } else if (S.overAccel > 0 && inp.mag >= M.overdriveMag) {
         // Overdrive: no speed cap. Stick held fully out keeps every bit of speed, and going straight
         // keeps building it (more slowly). Turning still bleeds it through carve loss and spin bleed below.
-        if (angleDiff < M.overdriveCone) newSpd += S.overAccel * control * dt;
+        // the push halves for every overHalf of speed past top: strong at first, then ever slower, never capped
+        const fall = S.overHalf > 0 ? Math.pow(0.5, Math.max(0, newSpd - S.topSpeed) / S.overHalf) : 1;
+        if (angleDiff < M.overdriveCone) newSpd += S.overAccel * fall * control * dt;
       } else {
         const brakeMul = o.armed ? 0 : o.railGrace > 0 ? 0.25 : 1;   // a live rush keeps its speed until it lands
         newSpd = Math.max(targetSpd, newSpd - S.accel * M.overspeedBrake * brakeMul * dt);
