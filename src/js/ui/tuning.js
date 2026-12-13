@@ -8,9 +8,9 @@ import { $ } from './menu.js';
 // `p` is a CONFIG path; "stats.*" values are also written to both orbs in the current match.
 const TUNING = [
   { g: 'Movement' },
-  { p: 'stats.topSpeed', label: 'Top Speed', min: 900, max: 2600, step: 25 },
-  { p: 'stats.accel', label: 'Acceleration', min: 400, max: 3500, step: 25 },
-  { p: 'stats.handling', label: 'Handling (turn rate)', min: 6, max: 30, step: 0.5, fmt: v => v.toFixed(1) },
+  { p: 'stats.topSpeed', label: 'Top Speed', min: 900, max: 5000, step: 25 },
+  { p: 'stats.accel', label: 'Acceleration', min: 400, max: 6000, step: 25 },
+  { p: 'stats.handling', label: 'Handling (turn rate)', min: 6, max: 60, step: 0.5, fmt: v => v.toFixed(1) },
   { g: 'Snap' },
   { p: 'stats.snapKeep', label: 'Snap Speed Keep', min: 0.5, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
   { p: 'stats.snapCooldown', label: 'Snap Cooldown', min: 0.1, max: 1, step: 0.02, fmt: v => v.toFixed(2) + 's' },
@@ -24,7 +24,9 @@ const TUNING = [
   { p: 'combat.damageMul', label: 'Damage ×', min: 0.25, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' },
   { p: 'combat.clashRatio', label: 'Clash Ratio (equal window)', min: 1, max: 3, step: 0.05, fmt: v => v.toFixed(2) },
   { p: 'combat.clashSkew', label: 'Clash Speed Bias (0 = even)', min: 0, max: 4, step: 0.25, fmt: v => v.toFixed(2) },
-  { p: 'combat.kbMul', label: 'Knockback ×', min: 0.25, max: 2.5, step: 0.05, fmt: v => v.toFixed(2) + '×' },
+  { p: 'combat.kbMul', label: 'Knockback ×', min: 0.25, max: 6, step: 0.05, fmt: v => v.toFixed(2) + '×' },
+  { p: 'combat.kbMin', label: 'Knockback at Full Health', min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
+  { p: 'combat.kbMaxSpeed', label: 'Max Launch Speed', min: 2000, max: 10000, step: 250 },
   { p: 'combat.domBrake', label: 'Dominant Brake', min: 0, max: 1, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
   { p: 'combat.grazeSpeed', label: 'Graze Speed Limit', min: 100, max: 1500, step: 25 },
   { g: 'Rush combos' },
@@ -37,8 +39,8 @@ const TUNING = [
   { g: 'Match' },
   { p: 'match.winScore', label: 'First to (rounds)', min: 1, max: 9, step: 1 },
   { g: 'Camera' },
-  { p: 'cam.spanRest', label: 'View Span (rest)', min: 800, max: 2400, step: 50 },
-  { p: 'cam.spanTop', label: 'View Span (top speed)', min: 1000, max: 3200, step: 50 }
+  { p: 'cam.spanRest', label: 'View Span (rest)', min: 800, max: 4000, step: 50 },
+  { p: 'cam.spanTop', label: 'View Span (top speed)', min: 1000, max: 6000, step: 50 }
 ];
 function getPath(obj, path) { return path.split('.').reduce((o, k) => o[k], obj); }
 function setPath(obj, path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = v; }

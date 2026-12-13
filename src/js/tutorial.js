@@ -63,8 +63,9 @@ export const Tut = {
       const tx = A.cx + Math.cos(a) * 420 - D.x, ty = A.cy + Math.sin(a) * 420 - D.y, d = Math.hypot(tx, ty) || 1;
       out.x = tx / d; out.y = ty / d; out.mag = 0.24;
     } else if (this.step === 3 && this.pause <= 0) {   // charge the player; pause briefly after each hit
+      // a fixed, moderate charge (not a share of top speed) so the drill stays learnable at any tuning
       const tx = P.x - D.x, ty = P.y - D.y, d = Math.hypot(tx, ty) || 1;
-      out.x = tx / d; out.y = ty / d; out.mag = 0.95;
+      out.x = tx / d; out.y = ty / d; out.mag = Math.min(0.95, 1500 / D.stats.topSpeed);
     }
   },
   // Once per sim step, after stepWorld.
