@@ -325,8 +325,13 @@ function drawHud(w) {
   ctx.textAlign = 'left'; ctx.fillStyle = tut ? '#8fa3bf' : orbColor(1); ctx.fillText(String(sr), cx + 9, py + 26);
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(160,215,245,0.7)'; ctx.font = fontPx(700, 8, MONO);
   ctx.fillText(w.mode === 'tutorial' ? 'DRILL' : `FT${CONFIG.match.winScore}`, cx, py + 9);
-  ctx.fillText(w.mode === 'bot' ? `BOT // ${diffName(w.diffs[1])}` : w.mode === 'watch' ? `${diffName(w.diffs[0])} VS ${diffName(w.diffs[1])}`
-    : w.mode === 'tutorial' ? 'TRAINING' : 'LOCAL 2P', cx, py + ph + 11);
+  // Mode label under the plate. It sits between the two speed readouts, so on a narrow (portrait)
+  // screen fall back to short names instead of running into them.
+  const label = n => w.mode === 'bot' ? `BOT // ${n(w.diffs[1])}` : w.mode === 'watch' ? `${n(w.diffs[0])} VS ${n(w.diffs[1])}`
+    : w.mode === 'tutorial' ? 'TRAINING' : 'LOCAL 2P';
+  let lbl = label(diffName);
+  if (ctx.measureText(lbl).width > pw) lbl = label(d => d === 'hard' ? 'VET' : 'ROOK');
+  ctx.fillText(lbl, cx, py + ph + 11);
 }
 
 function outlinedText(text, x, y, fill, rim, px) {

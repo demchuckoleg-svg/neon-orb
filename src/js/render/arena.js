@@ -95,6 +95,14 @@ export function drawRifts(w) {
     // pocket outline
     ctx.strokeStyle = RC; ctx.globalAlpha = Math.min(1, 0.55 + 0.25 * pulse + 0.4 * d + f); ctx.lineWidth = Math.max(5, 2.2 / z);
     ctx.beginPath(); ctx.moveTo(-W / 2, 0); ctx.lineTo(-W / 2, D); ctx.lineTo(W / 2, D); ctx.lineTo(W / 2, 0); ctx.stroke();
+    // sealed (tutorial drills 1–2): a solid wall across the mouth instead of the hazard dashes
+    if (r.sealed) {
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.strokeStyle = CONFIG.colors.wall; ctx.lineWidth = Math.max(8, 3 / z);
+      ctx.beginPath(); ctx.moveTo(-W / 2, 0); ctx.lineTo(W / 2, 0); ctx.stroke();
+      ctx.restore();
+      continue;
+    }
     // hazard mouth: marching dashes, faster when in danger
     ctx.setLineDash(DASH); ctx.lineDashOffset = -clock * (40 + 200 * d);
     ctx.strokeStyle = '#ff5fd2'; ctx.globalAlpha = Math.min(1, 0.55 + 0.45 * Math.max(d, f)); ctx.lineWidth = Math.max(4, 2 / z);

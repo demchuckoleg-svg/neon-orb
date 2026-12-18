@@ -1,5 +1,5 @@
 import { createWorld, makeAI } from './sim/world.js';
-import { placeOrbs } from './sim/orbs.js';
+import { addSegment, placeOrbs } from './sim/orbs.js';
 import { setWorld, ui, world } from './state.js';
 import { Input } from './input.js';
 import { Fx } from './render/fx.js';
@@ -14,18 +14,18 @@ import { resetLoopClock } from './main.js';
 // =====================================================================
 export const TUT_STEPS = [
   { title: 'Build speed', goal: 1.2, timed: true,
-    text: '<b>Hold a direction</b> to accelerate: drag, keep the cursor away from your orb, or hold WASD / arrows. Stay above <b>85% of top speed</b> until the bar fills. Avoid the purple rifts in the walls. Falling in costs you the round.' },
+    text: '<b>Drag and hold</b> to accelerate (or keep the cursor away from your orb, or hold WASD / arrows), then <b>steer in a wide circle</b> around the middle so a wall never stops you. Stay above <b>85% of top speed</b> until the bar fills. The purple rifts are <b>sealed</b> for the first two drills.' },
   { title: 'Air-Kick Snap', goal: 3,
     text: 'At speed, <b>flick hard the opposite way</b>: swipe back, whip the cursor behind your orb, or tap the opposite key. You reverse on the spot and keep most of your speed. <b>Snap 3 times.</b>' },
   { title: 'Dominant hit', goal: 3,
-    text: 'The orb carrying <b>more momentum into the hit</b> wins it. The loser takes heavy damage and gets launched. A white tether warns of an even clash. <b>Ram the dummy at speed 3 times.</b>' },
+    text: 'The orb carrying <b>more momentum into the hit</b> wins it. The loser takes heavy damage and gets launched. A white tether warns of an even clash. <b>Ram the dummy at speed 3 times.</b> The rifts are <b>open</b> from here on: falling in costs the round.' },
   { title: 'Rush combo', goal: 2,
     text: 'The dummy now charges you. Right after any hit, <b>keep steering at it</b>: your orb whips back in like a comet and curves after it. The ring around your orb turns gold when the rush is ready. <b>Land 2 chained follow-up hits.</b>' },
   { title: 'Finish it', goal: 1,
     text: 'A sparring bot with a cracked core. Drain it to <b>0%</b> so it <b>shatters</b>, then land one more <b>clean hit</b> or slam it into a wall. A <b>purple rift</b> works too.' }
 ];
 export const Tut = {
-  step: 0, count: 0, prog: 0, done: false, doneT: 0, pause: 0, skipped: false,
+  step: 0, count: 0, prog: 0, done: false, doneT: 0, pause: 0, skipped: false, stuckT: 0,
   note: '', noteCls: '', noteT: 0, dirty: true, shown: -1,
   start() {
     resetLoopClock();
@@ -36,9 +36,23 @@ export const Tut = {
     this.setup(false);
     setMenu(false);
   },
+  // Drills 1–2 have no opponent and teach movement only, so the rifts are sealed with a wall
+  // across each mouth: the first thing a new player tries (hold one direction) must not lose.
+  seal(on) {
+    const w = world, A = w.arena;
+    w.statics = w.statics.filter(c => !c.seal);
+    for (const r of w.rifts) {
+      r.sealed = on;
+      if (!on) continue;
+      const pt = q => r.side === 'top' ? [q, 0] : r.side === 'bottom' ? [q, A.h] : r.side === 'left' ? [0, q] : [A.w, q];
+      const a = pt(r.p0), b = pt(r.p1), seg = addSegment(w, a[0], a[1], b[0], b[1], 'wall', null);
+      seg.ref = seg; seg.flash = 0; seg.seal = true;
+    }
+  },
   // Place both orbs for the current drill. keep=true after a reset keeps the drill's progress.
   setup(keep) {
     const w = world, S = this.step, A = w.arena, P = w.orbs[0], D = w.orbs[1];
+    this.seal(S < 2);
     D.ai = S === 4 ? makeAI(w, 'easy') : null;
     placeOrbs(w);
     w.phase = 'play'; w.phaseTimer = 0; w.ko = null; w.hitStop = 0; w.timeScale = 1; w.goTimer = keep ? 0 : 0.6;
@@ -49,6 +63,7 @@ export const Tut = {
     D.alive = S >= 2;                     // drills 1–2 have no opponent
     if (S === 4) D.integrity = 30;
     if (!keep) { this.count = 0; this.prog = 0; this.note = ''; }
+    this.stuckT = 0;
     this.done = false; this.doneT = 0; this.pause = 0;
     Fx.clear(); CamFx.focus = CamFx.boost = CamFx.ko = CamFx.letter = 0; Cam.snap();
     this.dirty = true;
@@ -81,9 +96,15 @@ export const Tut = {
       D.shattered = false;
     }
     if (this.done) { if ((this.doneT -= dt) <= 0) this.next(); return; }
-    if (this.step === 0 && Math.hypot(P.vx, P.vy) >= 0.85 * P.stats.topSpeed) {
-      this.prog = Math.min(1, this.prog + dt / TUT_STEPS[0].goal); this.dirty = true;
-      if (this.prog >= 1) this.complete();
+    if (this.step === 0) {
+      const sp = Math.hypot(P.vx, P.vy);
+      if (sp >= 0.85 * P.stats.topSpeed) {
+        this.prog = Math.min(1, this.prog + dt / TUT_STEPS[0].goal); this.dirty = true;
+        if (this.prog >= 1) this.complete();
+      }
+      // Stuck hint: steering hard but slow (pinned on a wall, or a dead-straight line into one) for a second.
+      this.stuckT = Input.out[0].mag > 0.5 && sp < 0.5 * P.stats.topSpeed ? this.stuckT + dt : 0;
+      if (this.stuckT > 1 && this.noteT <= 0) { this.say('A wall stopped you. Steer around in a circle instead.', 'warn', 3); this.stuckT = -2; }
     }
   },
   consume(ev) {

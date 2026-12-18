@@ -14,7 +14,7 @@
 - **vs Bot:** Rookie or Veteran AI opponent. Each round a bot picks a fighting style: **Brawler** (straight at you), **Racer** (rides the outside track along the walls to skim up overspeed, then cuts in), **Grinder** (grinds rails up to rail speed, then peels off at you or Rail-Kicks a chaser) or **Runner** (escapes a lost hit through a boost pad, then whips back in). The style and current move show next to the bot's name. Veterans use these moves far more often and better than Rookies.
 - **Local 2P:** Shared screen. Each player drags on their own half, or uses WASD / arrows or a gamepad.
 - **Bot vs Bot:** Watch two AIs fight. Pick a matchup (Rookie ×2, Mixed, Veteran ×2) and any arena. The `1×` button cycles playback speed (1× / 2× / ½×).
-- **Tutorial:** Five drills on the Classic arena: Build speed → Air-Kick Snap → Dominant hit → Rush combo → Finish it. A coach panel gives instructions, live feedback and progress, and any drill can be skipped.
+- **Tutorial:** Five drills on the Classic arena: Build speed → Air-Kick Snap → Dominant hit → Rush combo → Finish it. A coach panel gives instructions, live feedback and progress, and any drill can be skipped. The rifts are sealed during the first two drills (movement only), so a new player can't lose a round before meeting the opponent.
 
 ## Arenas
 | Arena | Size | Character |
@@ -55,6 +55,9 @@ npm run dev       # local server with live reload, at http://localhost:5173
 npm run build     # bundles everything into dist/index.html (+ app icons, manifest, offline worker)
 npm run preview   # serve the build locally to check it
 ```
+
+## Claude skills
+`.claude/skills/` holds game-dev and workflow skills that Claude Code loads in every session on this repo (from the `claude-skills-list` repo's `gamedev` and `workflow` plugins). `.claude/napkin.md` is a short runbook of repo-specific lessons that Claude reads first.
 
 ## Hosting (GitHub Pages)
 `.github/workflows/pages.yml` builds and deploys on every push to `main` (or run it by hand from the Actions tab). One-time setup: repo **Settings → Pages → Source: GitHub Actions**. GitHub Pages on a private repository needs a paid GitHub plan; on a free plan the repository has to be public.
